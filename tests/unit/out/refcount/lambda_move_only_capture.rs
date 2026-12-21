@@ -1,3 +1,4 @@
+#![feature(arbitrary_self_types)]
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -14,16 +15,16 @@ pub struct Owner {
     pub p: Ptr<i32>,
 }
 impl Owner {
-    pub fn constructor_1(this: Ptr<Self>, mut v: i32) {
-        field!(this, p).write(Ptr::alloc(v));
+    pub fn constructor_1(self: Ptr<Self>, mut v: i32) {
+        field!(self, p).write(Ptr::alloc(v));
     }
-    pub fn constructor_3(this: Ptr<Self>, o: RvalueRef<Owner>) {
+    pub fn constructor_3(self: Ptr<Self>, o: RvalueRef<Owner>) {
         let o = o.as_pointer();
-        field!(this, p).write(o.with(|__s| __s.p.clone()));
+        field!(self, p).write(o.with(|__s| __s.p.clone()));
         field!(o, p).write(Ptr::<i32>::null());
     }
-    pub fn take(this: LvalueRef<Self>) -> FnPtr<fn() -> i32> {
-        let this = this.as_pointer();
+    pub fn take(self: LvalueRef<Self>) -> FnPtr<fn() -> i32> {
+        let this = self.as_pointer();
         return lambda!(
             {
                 #[move_constructor(Owner::constructor_3)]
@@ -40,8 +41,8 @@ impl Owner {
     }
 }
 impl Destructible for Owner {
-    fn destroy(this: LvalueRef<Self>) {
-        let this = this.as_pointer();
+    fn destroy(self: LvalueRef<Self>) {
+        let this = self.as_pointer();
         this.with(|__s| __s.p.clone()).delete();
     }
 }
@@ -64,11 +65,15 @@ fn main_0() -> i32 {
             return ({ (*h.borrow()).p.clone() }.read());
         }
     )));
-    let _dtor_f = DestroyGuard::new(&f);
+    let _dtor_f = std::mem::DropGuard::new(f.clone(), |__p| {
+        Destructible::destroy(ReferenceBinding::bind_lvalue(__p.as_pointer()))
+    });
     assert!((({ (*o.borrow()).p.clone() }).is_null()));
     assert!(({ (({ (*f.borrow()).call() }) == 5) }));
     let g: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new((*f.borrow()).move_from()));
-    let _dtor_g = DestroyGuard::new(&g);
+    let _dtor_g = std::mem::DropGuard::new(g.clone(), |__p| {
+        Destructible::destroy(ReferenceBinding::bind_lvalue(__p.as_pointer()))
+    });
     assert!(({ (({ (*g.borrow()).call() }) == 5) }));
     let total: Value<i32> = Rc::new(RefCell::new(0));
     let consume: Value<FnPtr<fn()>> = Rc::new(RefCell::new(lambda!(
@@ -89,15 +94,18 @@ fn main_0() -> i32 {
             { (*h.borrow()).p.clone() }.write(0);
         }
     )));
-    let _dtor_consume = DestroyGuard::new(&consume);
+    let _dtor_consume = std::mem::DropGuard::new(consume.clone(), |__p| {
+        Destructible::destroy(ReferenceBinding::bind_lvalue(__p.as_pointer()))
+    });
     ({ (*consume.borrow()).call() });
     ({ (*consume.borrow()).call() });
     assert!(({ ((*total.borrow()) == 7) }));
     object!(o2, Owner::constructor_1(9));
-    let t: Value<FnPtr<fn() -> i32>> = Rc::new(RefCell::new(
-        ({ Owner::take(LvalueRef::bind(o2.as_pointer())) }),
-    ));
-    let _dtor_t = DestroyGuard::new(&t);
+    let t: Value<FnPtr<fn() -> i32>> =
+        Rc::new(RefCell::new(({ o2.as_pointer().bind_lvalue().take() })));
+    let _dtor_t = std::mem::DropGuard::new(t.clone(), |__p| {
+        Destructible::destroy(ReferenceBinding::bind_lvalue(__p.as_pointer()))
+    });
     assert!((({ (*o2.borrow()).p.clone() }).is_null()));
     assert!(({ (({ (*t.borrow()).call() }) == 9) }));
     return 0;

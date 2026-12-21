@@ -32,7 +32,7 @@ impl<T> crate::IsCopyConstructible for CxxAllocator<T> {
 impl<T: ByteRepr, C: Constructor<Args>, Args> crate::Cpp17AllocatorConstruct<C, Args>
     for CxxAllocator<T>
 {
-    fn construct(_this: LvalueRef<Self>, p: Ptr<C>, args: Args) {
+    fn construct(self: LvalueRef<Self>, p: Ptr<C>, args: Args) {
         C::construct(p, args)
     }
 }
@@ -42,24 +42,24 @@ impl<T: ByteRepr, C: ByteRepr> crate::Cpp17AllocatorDestroy<C> for CxxAllocator<
 impl<T: ByteRepr> ByteRepr for CxxAllocator<T> {}
 
 impl<T: ByteRepr> Constructor<()> for CxxAllocator<T> {
-    fn construct(this: Ptr<Self>, _: ()) {
-        this.write(Self(PhantomData));
+    fn construct(self: Ptr<Self>, _: ()) {
+        self.write(Self(PhantomData));
     }
 }
 
 impl<T: ByteRepr> Destructible for CxxAllocator<T> {
-    fn destroy(_: LvalueRef<Self>) {}
+    fn destroy(self: LvalueRef<Self>) {}
 }
 
 impl<T: ByteRepr> Constructor<(RvalueRef<Self>,)> for CxxAllocator<T> {
-    fn construct(this: Ptr<Self>, _: (RvalueRef<Self>,)) {
-        this.write(Self(PhantomData));
+    fn construct(self: Ptr<Self>, _: (RvalueRef<Self>,)) {
+        self.write(Self(PhantomData));
     }
 }
 
 impl<T: ByteRepr> Constructor<(LvalueRef<Const<Self>>,)> for CxxAllocator<T> {
-    fn construct(this: Ptr<Self>, _: (LvalueRef<Const<Self>>,)) {
-        this.write(Self(PhantomData));
+    fn construct(self: Ptr<Self>, _: (LvalueRef<Const<Self>>,)) {
+        self.write(Self(PhantomData));
     }
 }
 
@@ -88,8 +88,8 @@ impl<T: ByteRepr> NotEqualComparable for CxxAllocator<T> {
 }
 
 impl<T: ByteRepr> MoveAssignable for CxxAllocator<T> {
-    fn move_assign(this: LvalueRef<Self>, _: RvalueRef<Self>) -> LvalueRef<Self> {
-        this
+    fn move_assign(self: LvalueRef<Self>, _: RvalueRef<Self>) -> LvalueRef<Self> {
+        self
     }
 }
 
@@ -102,11 +102,11 @@ impl<T: ZeroInitialization + ByteRepr> Cpp17Allocator for CxxAllocator<T> {
     type PropagateOnContainerSwap = crate::FalseType;
     type IsAlwaysEqual = crate::TrueType;
 
-    fn allocate(_: LvalueRef<Self>, n: usize) -> Ptr<T> {
+    fn allocate(self: LvalueRef<Self>, n: usize) -> Ptr<T> {
         allocate(n)
     }
 
-    fn deallocate(_: LvalueRef<Self>, p: Ptr<T>, _: usize) {
+    fn deallocate(self: LvalueRef<Self>, p: Ptr<T>, _: usize) {
         free(p);
     }
 }
@@ -133,7 +133,7 @@ impl<T> crate::IsCopyConstructible for CxxAllocatorUnsafe<T> {
 impl<T, C: ConstructorUnsafe<Args>, Args> crate::Cpp17AllocatorConstructUnsafe<C, Args>
     for CxxAllocatorUnsafe<T>
 {
-    unsafe fn construct(_this: LvalueRefUnsafe<Self>, p: *mut C, args: Args) {
+    unsafe fn construct(self: LvalueRefUnsafe<Self>, p: *mut C, args: Args) {
         unsafe { C::construct(p, args) }
     }
 }
@@ -141,24 +141,24 @@ impl<T, C: ConstructorUnsafe<Args>, Args> crate::Cpp17AllocatorConstructUnsafe<C
 impl<T, C> crate::Cpp17AllocatorDestroyUnsafe<C> for CxxAllocatorUnsafe<T> {}
 
 impl<T> ConstructorUnsafe<()> for CxxAllocatorUnsafe<T> {
-    unsafe fn construct(this: *mut Self, _: ()) {
-        unsafe { this.write(Self(PhantomData)) }
+    unsafe fn construct(self: *mut Self, _: ()) {
+        unsafe { self.write(Self(PhantomData)) }
     }
 }
 
 impl<T> DestructibleUnsafe for CxxAllocatorUnsafe<T> {
-    unsafe fn destroy(_: LvalueRefUnsafe<Self>) {}
+    unsafe fn destroy(self: LvalueRefUnsafe<Self>) {}
 }
 
 impl<T> ConstructorUnsafe<(RvalueRefUnsafe<Self>,)> for CxxAllocatorUnsafe<T> {
-    unsafe fn construct(this: *mut Self, _: (RvalueRefUnsafe<Self>,)) {
-        unsafe { this.write(Self(PhantomData)) }
+    unsafe fn construct(self: *mut Self, _: (RvalueRefUnsafe<Self>,)) {
+        unsafe { self.write(Self(PhantomData)) }
     }
 }
 
 impl<T> ConstructorUnsafe<(LvalueRefUnsafe<Const<Self>>,)> for CxxAllocatorUnsafe<T> {
-    unsafe fn construct(this: *mut Self, _: (LvalueRefUnsafe<Const<Self>>,)) {
-        unsafe { this.write(Self(PhantomData)) }
+    unsafe fn construct(self: *mut Self, _: (LvalueRefUnsafe<Const<Self>>,)) {
+        unsafe { self.write(Self(PhantomData)) }
     }
 }
 
@@ -199,10 +199,10 @@ impl<T: 'static> NotEqualComparableUnsafe for CxxAllocatorUnsafe<T> {
 
 impl<T> MoveAssignableUnsafe for CxxAllocatorUnsafe<T> {
     unsafe fn move_assign(
-        this: LvalueRefUnsafe<Self>,
+        self: LvalueRefUnsafe<Self>,
         _: RvalueRefUnsafe<Self>,
     ) -> LvalueRefUnsafe<Self> {
-        this
+        self
     }
 }
 
@@ -215,11 +215,11 @@ impl<T: ZeroInitializationUnsafe> Cpp17AllocatorUnsafe for CxxAllocatorUnsafe<T>
     type PropagateOnContainerSwap = crate::FalseType;
     type IsAlwaysEqual = crate::TrueType;
 
-    unsafe fn allocate(_: LvalueRefUnsafe<Self>, n: usize) -> *mut T {
+    unsafe fn allocate(self: LvalueRefUnsafe<Self>, n: usize) -> *mut T {
         allocate_unsafe(n)
     }
 
-    unsafe fn deallocate(_: LvalueRefUnsafe<Self>, p: *mut T, n: usize) {
+    unsafe fn deallocate(self: LvalueRefUnsafe<Self>, p: *mut T, n: usize) {
         unsafe { free_unsafe(p, n) }
     }
 }

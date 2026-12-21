@@ -1,3 +1,4 @@
+#![feature(arbitrary_self_types, arbitrary_self_types_pointers)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -41,10 +42,10 @@ pub struct p1_erase_records_Item {
 }
 impl p1_erase_records_Item {
     pub unsafe fn operator_eq(
-        this: LvalueRef<Const<Self>>,
+        self: LvalueRef<Const<Self>>,
         other: LvalueRef<Const<p1_erase_records_Item>>,
     ) -> bool {
-        let this = (this.as_ptr() as *const p1_erase_records_Item);
+        let this = (self.as_ptr() as *const p1_erase_records_Item);
         let other = (other.as_ptr() as *const p1_erase_records_Item);
         return (((*this).key) == ((*other).key));
     }
@@ -256,10 +257,11 @@ impl Cpp17EqualityComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>
     unsafe fn equal(__return: *mut bool, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
         let a = (a.as_ptr() as *const Self);
         let b = (b.as_ptr() as *const Self);
-        __return.write(Self::operator_eq(
-            LvalueRef::bind(&raw const (*a)),
-            LvalueRef::bind(b),
-        ));
+        __return.write(
+            (&raw const (*a))
+                .bind_lvalue_const()
+                .operator_eq(LvalueRef::bind(b)),
+        );
     }
 }
 impl Invocable<(LvalueRef<p2_erase_if_function_object_Item>,)>
@@ -286,10 +288,10 @@ impl Invocable<(LvalueRef<i32>,)> for p2_erase_if_int_result_Remainder {
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for p1_erase_records_Item {
-    unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<Self>>,)) {
+    unsafe fn construct(self: *mut Self, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
         let args = (args.as_ptr() as *const Self);
-        __return.write((*args));
+        self.write((*args));
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for p2_erase_if_function_object_Item {
@@ -300,10 +302,10 @@ impl Constructor<(LvalueRef<Const<Self>>,)> for p2_erase_if_function_object_Item
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for p1_erase_records_Item {
-    unsafe fn construct(__return: *mut Self, __args: (RvalueRef<Self>,)) {
+    unsafe fn construct(self: *mut Self, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
         let args = (args.as_ptr() as *mut Self);
-        __return.write((*args));
+        self.write((*args));
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for p2_erase_if_function_object_Item {

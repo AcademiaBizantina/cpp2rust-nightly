@@ -1,3 +1,4 @@
+#![feature(arbitrary_self_types)]
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -48,10 +49,10 @@ pub struct p1_erase_records_Item {
 }
 impl p1_erase_records_Item {
     pub fn operator_eq(
-        this: LvalueRef<Const<Self>>,
+        self: LvalueRef<Const<Self>>,
         other: LvalueRef<Const<p1_erase_records_Item>>,
     ) -> bool {
-        let this = this.as_pointer();
+        let this = self.as_pointer();
         let other = other.as_pointer();
         return ({ this.with(|__s| __s.key) } == { other.with(|__s| __s.key) });
     }
@@ -292,7 +293,11 @@ impl Cpp17EqualityComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>
         let a = a.as_pointer();
         let b = b.as_pointer();
         __return.write(
-            ({ Self::operator_eq(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                (a).clone()
+                    .bind_lvalue_const()
+                    .operator_eq(LvalueRef::bind((b).clone()))
+            }),
         );
     }
 }
@@ -327,10 +332,10 @@ impl Invocable<(LvalueRef<i32>,)> for p2_erase_if_int_result_Remainder {
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for p1_erase_records_Item {
-    fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
+    fn construct(self: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
         let args = args.as_pointer();
-        __return.write(args.read());
+        self.write(args.read());
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for p2_erase_if_function_object_Item {
@@ -341,10 +346,10 @@ impl Constructor<(LvalueRef<Const<Self>>,)> for p2_erase_if_function_object_Item
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for p1_erase_records_Item {
-    fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
+    fn construct(self: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
         let args = args.as_pointer();
-        __return.write(args.read());
+        self.write(args.read());
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for p2_erase_if_function_object_Item {

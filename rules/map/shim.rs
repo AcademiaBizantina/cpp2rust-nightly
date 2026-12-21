@@ -128,8 +128,8 @@ where
     K: LessThanComparable + CopyConstructible + ZeroInitialization + ByteRepr,
     V: CopyConstructible + ZeroInitialization + ByteRepr,
 {
-    fn construct(this: Ptr<Self>, (src,): (LvalueRef<Const<Self>>,)) {
-        this.write(Self::copied(src.as_pointer()));
+    fn construct(self: Ptr<Self>, (src,): (LvalueRef<Const<Self>>,)) {
+        self.write(Self::copied(src.as_pointer()));
     }
 }
 
@@ -166,10 +166,10 @@ where
     K: LessThanComparable + CopyConstructible + ZeroInitialization + ByteRepr,
     V: CopyConstructible + ZeroInitialization + ByteRepr,
 {
-    fn copy_assign(this: LvalueRef<Self>, src: LvalueRef<Const<Self>>) -> LvalueRef<Self> {
+    fn copy_assign(self: LvalueRef<Self>, src: LvalueRef<Const<Self>>) -> LvalueRef<Self> {
         let map = Self::copied(src.as_pointer());
-        this.as_pointer().write(map);
-        this
+        self.as_pointer().write(map);
+        self
     }
 }
 
@@ -498,9 +498,9 @@ impl<K: LessThanComparableUnsafe + CopyConstructibleUnsafe, V: CopyConstructible
 impl<K: LessThanComparableUnsafe + CopyConstructibleUnsafe, V: CopyConstructibleUnsafe>
     ConstructorUnsafe<(LvalueRefUnsafe<Const<Self>>,)> for MapUnsafe<K, (K, V)>
 {
-    unsafe fn construct(this: *mut Self, (src,): (LvalueRefUnsafe<Const<Self>>,)) {
+    unsafe fn construct(self: *mut Self, (src,): (LvalueRefUnsafe<Const<Self>>,)) {
         let src = src.as_const_ptr();
-        unsafe { std::ptr::write(this, (*src).copied()) }
+        unsafe { std::ptr::write(self, (*src).copied()) }
     }
 }
 
@@ -508,12 +508,12 @@ impl<K: LessThanComparableUnsafe + CopyConstructibleUnsafe, V: CopyConstructible
     CopyAssignableUnsafe for MapUnsafe<K, (K, V)>
 {
     unsafe fn copy_assign(
-        this: LvalueRefUnsafe<Self>,
+        self: LvalueRefUnsafe<Self>,
         src: LvalueRefUnsafe<Const<Self>>,
     ) -> LvalueRefUnsafe<Self> {
         let src = src.as_const_ptr();
-        unsafe { *this.as_ptr() = (*src).copied() };
-        this
+        unsafe { *self.as_ptr() = (*src).copied() };
+        self
     }
 }
 
@@ -714,22 +714,22 @@ crate::constructor::impl_move_by_take!(
 
 // TODO: destroy the elements; this destructor does nothing.
 impl<K: 'static, V: 'static> crate::Destructible for BTreeMap<K, V> {
-    fn destroy(_this: LvalueRef<Self>) {}
+    fn destroy(self: LvalueRef<Self>) {}
 }
 
 // TODO: destroy the elements; this destructor does nothing.
 impl<K, V> crate::DestructibleUnsafe for BTreeMap<K, V> {
-    unsafe fn destroy(_this: LvalueRefUnsafe<Self>) {}
+    unsafe fn destroy(self: LvalueRefUnsafe<Self>) {}
 }
 
 // TODO: destroy the elements; this destructor does nothing.
 impl<K: ByteRepr, T: ByteRepr> crate::Destructible for Map<K, T> {
-    fn destroy(_this: LvalueRef<Self>) {}
+    fn destroy(self: LvalueRef<Self>) {}
 }
 
 // TODO: destroy the elements; this destructor does nothing.
 impl<K: ByteRepr, T> crate::DestructibleUnsafe for Map<K, T> {
-    unsafe fn destroy(_this: LvalueRefUnsafe<Self>) {}
+    unsafe fn destroy(self: LvalueRefUnsafe<Self>) {}
 }
 
 // TODO: destroy the elements; this destructor does nothing.
@@ -737,12 +737,12 @@ impl<K, T> crate::Destructible for MapUnsafe<K, T>
 where
     Self: ByteRepr,
 {
-    fn destroy(_this: LvalueRef<Self>) {}
+    fn destroy(self: LvalueRef<Self>) {}
 }
 
 // TODO: destroy the elements; this destructor does nothing.
 impl<K, T> crate::DestructibleUnsafe for MapUnsafe<K, T> {
-    unsafe fn destroy(_this: LvalueRefUnsafe<Self>) {}
+    unsafe fn destroy(self: LvalueRefUnsafe<Self>) {}
 }
 
 // TODO: remove me.

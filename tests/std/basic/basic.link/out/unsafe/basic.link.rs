@@ -1,3 +1,4 @@
+#![feature(arbitrary_self_types, arbitrary_self_types_pointers)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -67,8 +68,8 @@ pub struct Record_19 {
     pub id: i32,
 }
 impl Record_19 {
-    pub unsafe fn constructor_1(this: *mut Self) {
-        this.write(<Self as Default>::default());
+    pub unsafe fn constructor_1(self: *mut Self) {
+        self.write(<Self as Default>::default());
     }
 }
 impl Default for Record_19 {
@@ -108,8 +109,8 @@ pub struct Tally_31 {
     __empty: u8,
 }
 impl Tally_31 {
-    pub unsafe fn add(this: LvalueRef<Self>, mut amount: i32) -> i32 {
-        let this = (this.as_ptr() as *mut Tally_31);
+    pub unsafe fn add(self: LvalueRef<Self>, mut amount: i32) -> i32 {
+        let this = (self.as_ptr() as *mut Tally_31);
         (*std::cell::LazyCell::force_mut(&mut *&raw mut total_32)) += amount;
         return (*std::cell::LazyCell::force_mut(&mut *&raw mut total_32));
     }
@@ -117,7 +118,7 @@ impl Tally_31 {
 pub static mut total_32: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 10 });
 pub unsafe fn test_33() {
     let mut tally: Tally_31 = <Tally_31>::default();
-    assert!(((Tally_31::add(LvalueRef::bind(&raw mut tally), 1,)) == (11)));
+    assert!((((&raw mut tally).bind_lvalue().add(1,)) == (11)));
     assert!(((add_in_b_34(1,)) == (102)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut total_32)) == (11)));
 }
@@ -197,8 +198,8 @@ pub struct Entry_52 {
     pub key: i32,
 }
 impl Entry_52 {
-    pub unsafe fn constructor_1(this: *mut Self) {
-        this.write(<Self as Default>::default());
+    pub unsafe fn constructor_1(self: *mut Self) {
+        self.write(<Self as Default>::default());
     }
 }
 impl Default for Entry_52 {
@@ -216,8 +217,8 @@ pub struct Entry_54 {
     pub value: i32,
 }
 impl Entry_54 {
-    pub unsafe fn constructor_1(this: *mut Self) {
-        this.write(<Self as Default>::default());
+    pub unsafe fn constructor_1(self: *mut Self) {
+        self.write(<Self as Default>::default());
     }
 }
 impl Default for Entry_54 {
@@ -307,8 +308,8 @@ pub struct Record_65 {
     pub extra: i32,
 }
 impl Record_65 {
-    pub unsafe fn constructor_1(this: *mut Self) {
-        this.write(<Self as Default>::default());
+    pub unsafe fn constructor_1(self: *mut Self) {
+        self.write(<Self as Default>::default());
     }
 }
 impl Default for Record_65 {
@@ -351,8 +352,8 @@ pub struct Tally_67 {
     __empty: u8,
 }
 impl Tally_67 {
-    pub unsafe fn add(this: LvalueRef<Self>, mut amount: i32) -> i32 {
-        let this = (this.as_ptr() as *mut Tally_67);
+    pub unsafe fn add(self: LvalueRef<Self>, mut amount: i32) -> i32 {
+        let this = (self.as_ptr() as *mut Tally_67);
         (*std::cell::LazyCell::force_mut(&mut *&raw mut total_68)) += ((amount) * (2));
         return (*std::cell::LazyCell::force_mut(&mut *&raw mut total_68));
     }
@@ -360,7 +361,7 @@ impl Tally_67 {
 pub static mut total_68: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 100 });
 pub unsafe fn add_in_b_34(mut amount: i32) -> i32 {
     let mut tally: Tally_67 = <Tally_67>::default();
-    return Tally_67::add(LvalueRef::bind(&raw mut tally), amount);
+    return (&raw mut tally).bind_lvalue().add(amount);
 }
 pub static mut balance_35: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 50 });
 impl p5_members_of_class_with_external_linkage_Ledger {
@@ -395,8 +396,8 @@ pub struct Entry_71 {
     pub key: i64,
 }
 impl Entry_71 {
-    pub unsafe fn constructor_1(this: *mut Self) {
-        this.write(<Self as Default>::default());
+    pub unsafe fn constructor_1(self: *mut Self) {
+        self.write(<Self as Default>::default());
     }
 }
 impl Default for Entry_71 {

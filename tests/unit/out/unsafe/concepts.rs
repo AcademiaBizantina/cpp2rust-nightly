@@ -1,3 +1,4 @@
+#![feature(arbitrary_self_types, arbitrary_self_types_pointers)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -21,8 +22,8 @@ pub struct Sized {
     __empty: u8,
 }
 impl Sized {
-    pub unsafe fn size(this: LvalueRef<Self>) -> i32 {
-        let this = (this.as_ptr() as *mut Sized);
+    pub unsafe fn size(self: LvalueRef<Self>) -> i32 {
+        let this = (self.as_ptr() as *mut Sized);
         return 4;
     }
 }

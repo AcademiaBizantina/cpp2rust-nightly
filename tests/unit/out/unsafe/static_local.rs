@@ -1,3 +1,4 @@
+#![feature(arbitrary_self_types, arbitrary_self_types_pointers)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -22,11 +23,12 @@ pub unsafe fn from_local_class_6() -> i32 {
     return {
         temporary!(__tmp_0: S_8 = ZeroInitialization::zero_init());
         temporary!(__tmp_1: S_8 = ZeroInitialization::zero_init());
-        ((S_8::get(LvalueRef::bind(
-            &(*(temporary!(__tmp_0 = <S_8>::default()))),
-        ))) + (S_8::get(LvalueRef::bind(
-            &(*(temporary!(__tmp_1 = <S_8>::default()))),
-        ))))
+        (((&(*(temporary!(__tmp_0 = <S_8>::default()))))
+            .bind_lvalue_const()
+            .get())
+            + ((&(*(temporary!(__tmp_1 = <S_8>::default()))))
+                .bind_lvalue_const()
+                .get()))
     };
 }
 static mut x_7: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| unsafe { 3 });
@@ -39,8 +41,8 @@ pub struct S_8 {
     __empty: u8,
 }
 impl S_8 {
-    pub unsafe fn get(this: LvalueRef<Const<Self>>) -> i32 {
-        let this = (this.as_ptr() as *const S_8);
+    pub unsafe fn get(self: LvalueRef<Const<Self>>) -> i32 {
+        let this = (self.as_ptr() as *const S_8);
         return (*(*std::cell::LazyCell::force_mut(&mut *&raw mut x_7)).prefix_inc());
     }
 }

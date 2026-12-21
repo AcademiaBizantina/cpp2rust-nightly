@@ -1,3 +1,4 @@
+#![feature(arbitrary_self_types)]
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -17,14 +18,14 @@ pub struct Guard {
     pub digit: i32,
 }
 impl Guard {
-    pub fn to_bool(this: LvalueRef<Const<Self>>) -> bool {
-        let this = this.as_pointer();
+    pub fn to_bool(self: LvalueRef<Const<Self>>) -> bool {
+        let this = self.as_pointer();
         return (this.with(|__s| __s.digit) != 0);
     }
 }
 impl Destructible for Guard {
-    fn destroy(this: LvalueRef<Self>) {
-        let this = this.as_pointer();
+    fn destroy(self: LvalueRef<Self>) {
+        let this = self.as_pointer();
         printf!(b"%d ", this.with(|__s| __s.digit));
     }
 }
@@ -46,9 +47,13 @@ fn main_0() -> i32 {
         'loop_: while ((*i.borrow()) < 2) {
             'for_body: {
                 let first: Value<Guard> = Rc::new(RefCell::new(Guard { digit: 1 }));
-                let _dtor_first = DestroyGuard::new(&first);
+                let _dtor_first = std::mem::DropGuard::new(first.clone(), |__p| {
+                    Destructible::destroy(ReferenceBinding::bind_lvalue(__p.as_pointer()))
+                });
                 let second: Value<Guard> = Rc::new(RefCell::new(Guard { digit: 2 }));
-                let _dtor_second = DestroyGuard::new(&second);
+                let _dtor_second = std::mem::DropGuard::new(second.clone(), |__p| {
+                    Destructible::destroy(ReferenceBinding::bind_lvalue(__p.as_pointer()))
+                });
                 if ((*i.borrow()) == 0) {
                     break 'for_body;
                 }
@@ -62,7 +67,9 @@ fn main_0() -> i32 {
         'loop_: while ((*i.borrow()) < 2) {
             'for_body: {
                 let g: Value<Guard> = Rc::new(RefCell::new(Guard { digit: 3 }));
-                let _dtor_g = DestroyGuard::new(&g);
+                let _dtor_g = std::mem::DropGuard::new(g.clone(), |__p| {
+                    Destructible::destroy(ReferenceBinding::bind_lvalue(__p.as_pointer()))
+                });
                 break 'loop_;
             }
             ({ step_0(LvalueRef::bind(i.as_pointer())) });
@@ -74,13 +81,19 @@ fn main_0() -> i32 {
         'loop_: while ((*i.borrow()) < 1) {
             'for_body: {
                 let outer: Value<Guard> = Rc::new(RefCell::new(Guard { digit: 4 }));
-                let _dtor_outer = DestroyGuard::new(&outer);
+                let _dtor_outer = std::mem::DropGuard::new(outer.clone(), |__p| {
+                    Destructible::destroy(ReferenceBinding::bind_lvalue(__p.as_pointer()))
+                });
                 {
                     let j: Value<i32> = Rc::new(RefCell::new(0));
                     'loop_: while ((*j.borrow()) < 2) {
                         'for_body: {
                             let inner: Value<Guard> = Rc::new(RefCell::new(Guard { digit: 5 }));
-                            let _dtor_inner = DestroyGuard::new(&inner);
+                            let _dtor_inner = std::mem::DropGuard::new(inner.clone(), |__p| {
+                                Destructible::destroy(ReferenceBinding::bind_lvalue(
+                                    __p.as_pointer(),
+                                ))
+                            });
                             if ((*j.borrow()) == 0) {
                                 break 'for_body;
                             }
@@ -100,11 +113,15 @@ fn main_0() -> i32 {
         'loop_: while ((*i.borrow()) < 1) {
             'for_body: {
                 let outer: Value<Guard> = Rc::new(RefCell::new(Guard { digit: 4 }));
-                let _dtor_outer = DestroyGuard::new(&outer);
+                let _dtor_outer = std::mem::DropGuard::new(outer.clone(), |__p| {
+                    Destructible::destroy(ReferenceBinding::bind_lvalue(__p.as_pointer()))
+                });
                 let mut j: i32 = 0;
                 'loop_: while ((*j.prefix_inc()) < 3) {
                     let inner: Value<Guard> = Rc::new(RefCell::new(Guard { digit: 5 }));
-                    let _dtor_inner = DestroyGuard::new(&inner);
+                    let _dtor_inner = std::mem::DropGuard::new(inner.clone(), |__p| {
+                        Destructible::destroy(ReferenceBinding::bind_lvalue(__p.as_pointer()))
+                    });
                     if (j == 1) {
                         continue 'loop_;
                     }
@@ -114,7 +131,9 @@ fn main_0() -> i32 {
                 'loop_: while __do_while || (false) {
                     __do_while = false;
                     let inner: Value<Guard> = Rc::new(RefCell::new(Guard { digit: 6 }));
-                    let _dtor_inner = DestroyGuard::new(&inner);
+                    let _dtor_inner = std::mem::DropGuard::new(inner.clone(), |__p| {
+                        Destructible::destroy(ReferenceBinding::bind_lvalue(__p.as_pointer()))
+                    });
                     continue 'loop_;
                 }
                 let values: Value<Box<[i32]>> = Rc::new(RefCell::new(Box::<[_]>::from([1, 2])));
@@ -128,7 +147,9 @@ fn main_0() -> i32 {
                     ) {
                         let mut value: i32 = ((*__begin2.borrow()).read());
                         let inner: Value<Guard> = Rc::new(RefCell::new(Guard { digit: value }));
-                        let _dtor_inner = DestroyGuard::new(&inner);
+                        let _dtor_inner = std::mem::DropGuard::new(inner.clone(), |__p| {
+                            Destructible::destroy(ReferenceBinding::bind_lvalue(__p.as_pointer()))
+                        });
                         if (value == 1) {
                             continue 'loop_;
                         }
@@ -145,13 +166,17 @@ fn main_0() -> i32 {
         let mut i: i32 = 2;
         'loop_: loop {
             let condition: Value<Guard> = Rc::new(RefCell::new(Guard { digit: i }));
-            let _dtor_condition = DestroyGuard::new(&condition);
-            if !({ Guard::to_bool(LvalueRef::bind(condition.as_pointer())) }) {
+            let _dtor_condition = std::mem::DropGuard::new(condition.clone(), |__p| {
+                Destructible::destroy(ReferenceBinding::bind_lvalue(__p.as_pointer()))
+            });
+            if !({ condition.as_pointer().bind_lvalue_const().to_bool() }) {
                 break;
             }
             'for_body: {
                 let body: Value<Guard> = Rc::new(RefCell::new(Guard { digit: 4 }));
-                let _dtor_body = DestroyGuard::new(&body);
+                let _dtor_body = std::mem::DropGuard::new(body.clone(), |__p| {
+                    Destructible::destroy(ReferenceBinding::bind_lvalue(__p.as_pointer()))
+                });
                 if (i == 2) {
                     break 'for_body;
                 }
@@ -166,11 +191,15 @@ fn main_0() -> i32 {
     let i: Value<i32> = Rc::new(RefCell::new(0));
     {
         let init: Value<Guard> = Rc::new(RefCell::new(Guard { digit: 5 }));
-        let _dtor_init = DestroyGuard::new(&init);
+        let _dtor_init = std::mem::DropGuard::new(init.clone(), |__p| {
+            Destructible::destroy(ReferenceBinding::bind_lvalue(__p.as_pointer()))
+        });
         'loop_: while ((*i.borrow()) < 2) {
             'for_body: {
                 let body: Value<Guard> = Rc::new(RefCell::new(Guard { digit: 6 }));
-                let _dtor_body = DestroyGuard::new(&body);
+                let _dtor_body = std::mem::DropGuard::new(body.clone(), |__p| {
+                    Destructible::destroy(ReferenceBinding::bind_lvalue(__p.as_pointer()))
+                });
             }
             ({ step_0(LvalueRef::bind(i.as_pointer())) });
         }
@@ -182,7 +211,9 @@ fn main_0() -> i32 {
             let g: Value<Guard> = Rc::new(RefCell::new(Guard {
                 digit: (*j.prefix_inc()),
             }));
-            let _dtor_g = DestroyGuard::new(&g);
+            let _dtor_g = std::mem::DropGuard::new(g.clone(), |__p| {
+                Destructible::destroy(ReferenceBinding::bind_lvalue(__p.as_pointer()))
+            });
             continue 'loop_;
         }
     }

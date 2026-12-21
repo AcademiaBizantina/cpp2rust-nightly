@@ -1,3 +1,4 @@
+#![feature(arbitrary_self_types, arbitrary_self_types_pointers)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -24,8 +25,8 @@ pub struct D {
     __empty: u8,
 }
 impl D {
-    pub unsafe fn operator_call(this: LvalueRef<Const<Self>>, mut ptr: *const A) {
-        let this = (this.as_ptr() as *const D);
+    pub unsafe fn operator_call(self: LvalueRef<Const<Self>>, mut ptr: *const A) {
+        let this = (self.as_ptr() as *const D);
         {
             let __p = ptr;
             if !__p.is_null() {
@@ -58,10 +59,9 @@ unsafe fn main_0() -> i32 {
     };
     {
         temporary!(__tmp_0: D = ZeroInitialization::zero_init());
-        D::operator_call(
-            LvalueRef::bind(&(*(temporary!(__tmp_0 = <D>::default())))),
-            (Box::leak(Box::new(<A>::default())) as *mut A).cast_const(),
-        )
+        (&(*(temporary!(__tmp_0 = <D>::default()))))
+            .bind_lvalue_const()
+            .operator_call((Box::leak(Box::new(<A>::default())) as *mut A).cast_const())
     };
     return 0;
 }

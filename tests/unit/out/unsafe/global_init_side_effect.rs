@@ -1,3 +1,4 @@
+#![feature(arbitrary_self_types, arbitrary_self_types_pointers)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -13,12 +14,9 @@ pub static mut total_0: std::cell::LazyCell<i32> = std::cell::LazyCell::new(|| u
 #[is_nothrow_move_constructible]
 #[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, TriviallyCopyable)]
-pub struct S {
-    __empty: u8,
-}
+pub struct S {}
 impl S {
-    pub unsafe fn constructor_1(this: *mut Self, mut x: i32) {
-        (&raw mut (*this).__empty).write(0);
+    pub unsafe fn constructor_1(self: *mut Self, mut x: i32) {
         (*std::cell::LazyCell::force_mut(&mut *&raw mut total_0)) += x;
     }
 }

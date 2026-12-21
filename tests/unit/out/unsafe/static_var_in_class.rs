@@ -1,3 +1,4 @@
+#![feature(arbitrary_self_types, arbitrary_self_types_pointers)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -17,8 +18,8 @@ pub struct C {
     __empty: u8,
 }
 impl C {
-    pub unsafe fn get(this: LvalueRef<Self>) -> i32 {
-        let this = (this.as_ptr() as *mut C);
+    pub unsafe fn get(self: LvalueRef<Self>) -> i32 {
+        let this = (self.as_ptr() as *mut C);
         return (*std::cell::LazyCell::force_mut(&mut *&raw mut inner_const_0));
     }
 }
@@ -47,7 +48,7 @@ pub fn main() {
 }
 unsafe fn main_0() -> i32 {
     let mut c: C = <C>::default();
-    assert!(((C::get(LvalueRef::bind(&raw mut c),)) == (1)));
+    assert!((((&raw mut c).bind_lvalue().get()) == (1)));
     assert!(((*std::cell::LazyCell::force_mut(&mut *&raw mut inner_const_1)) == (2)));
     let mut s: S = <S>::default();
     let mut p: *mut S = (&mut s as *mut S);
