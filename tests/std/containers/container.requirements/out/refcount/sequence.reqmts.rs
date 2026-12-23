@@ -512,22 +512,22 @@ pub struct p63_assign_input_iterators_Input {
     pub p: Ptr<i32>,
 }
 impl p63_assign_input_iterators_Input {
-    pub fn operator_deref(this: LvalueRef<Const<Self>>) -> LvalueRef<i32> {
-        let this = this.as_pointer();
+    pub fn operator_deref(self: LvalueRef<Const<Self>>) -> LvalueRef<i32> {
+        let this = self.as_pointer();
         return LvalueRef::bind(this.with(|__s| __s.p.clone()));
     }
-    pub fn operator_inc_2(this: LvalueRef<Self>) -> LvalueRef<p63_assign_input_iterators_Input> {
-        let this = this.as_pointer();
+    pub fn operator_inc_2(self: LvalueRef<Self>) -> LvalueRef<p63_assign_input_iterators_Input> {
+        let this = self.as_pointer();
         field!(this, p).with_mut(|__v| {
             __v.prefix_inc();
         });
         return LvalueRef::bind((this).clone());
     }
     pub fn operator_post_inc_3(
-        this: LvalueRef<Self>,
+        self: LvalueRef<Self>,
         mut _a0: i32,
     ) -> p63_assign_input_iterators_Input {
-        let this = this.as_pointer();
+        let this = self.as_pointer();
         let mut old: p63_assign_input_iterators_Input = (*this.upgrade().deref()).clone();
         field!(this, p).with_mut(|__v| {
             __v.prefix_inc();
@@ -535,18 +535,18 @@ impl p63_assign_input_iterators_Input {
         return old;
     }
     pub fn operator_eq(
-        this: LvalueRef<Const<Self>>,
+        self: LvalueRef<Const<Self>>,
         other: LvalueRef<Const<p63_assign_input_iterators_Input>>,
     ) -> bool {
-        let this = this.as_pointer();
+        let this = self.as_pointer();
         let other = other.as_pointer();
         return ({ this.with(|__s| __s.p.clone()) } == { other.with(|__s| __s.p.clone()) });
     }
     pub fn operator_ne(
-        this: LvalueRef<Const<Self>>,
+        self: LvalueRef<Const<Self>>,
         other: LvalueRef<Const<p63_assign_input_iterators_Input>>,
     ) -> bool {
-        let this = this.as_pointer();
+        let this = self.as_pointer();
         let other = other.as_pointer();
         return ({ this.with(|__s| __s.p.clone()) } != { other.with(|__s| __s.p.clone()) });
     }
@@ -853,8 +853,8 @@ impl ConversionFunction<i32> for p38_insert_range_best_conversion_function_Level
     }
 }
 impl Swappable for p63_assign_input_iterators_Input {
-    fn swap(t: LvalueRef<Self>, u: LvalueRef<Self>) {
-        let t = t.as_pointer();
+    fn swap(self: LvalueRef<Self>, u: LvalueRef<Self>) {
+        let t = self.as_pointer();
         let u = u.as_pointer();
         swap(((t).clone()).bind_lvalue(), ((u).clone()).bind_lvalue());
     }
@@ -863,21 +863,21 @@ impl Indirection<LvalueRef<Const<Self>>> for p63_assign_input_iterators_Input {
     type IndirectionResult = LvalueRef<i32>;
     fn indirection(a: LvalueRef<Const<Self>>) -> LvalueRef<i32> {
         let a = a.as_pointer();
-        LvalueRef::bind(({ Self::operator_deref(LvalueRef::bind((a).clone())) }).as_pointer())
+        LvalueRef::bind(({ (a).clone().bind_lvalue_const().operator_deref() }).as_pointer())
     }
 }
 impl PrefixIncrement<LvalueRef<Self>> for p63_assign_input_iterators_Input {
     type PrefixIncrementResult = LvalueRef<Self>;
     fn prefix_increment(a: LvalueRef<Self>) -> LvalueRef<Self> {
         let a = a.as_pointer();
-        LvalueRef::bind(({ Self::operator_inc_2(LvalueRef::bind((a).clone())) }).as_pointer())
+        LvalueRef::bind(({ (a).clone().bind_lvalue().operator_inc_2() }).as_pointer())
     }
 }
 impl PostfixIncrement<LvalueRef<Self>> for p63_assign_input_iterators_Input {
     type PostfixIncrementResult = Self;
     fn postfix_increment(__return: Ptr<Self>, a: LvalueRef<Self>) {
         let a = a.as_pointer();
-        __return.write(({ Self::operator_post_inc_3(LvalueRef::bind((a).clone()), 0) }));
+        __return.write(({ (a).clone().bind_lvalue().operator_post_inc_3(0) }));
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for p67_assign_fill_Element {
@@ -895,10 +895,10 @@ impl Constructor<(LvalueRef<Const<Self>>,)> for p67_assign_fill_Element {
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for p63_assign_input_iterators_Input {
-    fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
+    fn construct(self: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
         let args = args.as_pointer();
-        __return.write(args.read());
+        self.write(args.read());
     }
 }
 impl Cpp17EqualityComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>>
@@ -909,7 +909,11 @@ impl Cpp17EqualityComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>
         let a = a.as_pointer();
         let b = b.as_pointer();
         __return.write(
-            ({ Self::operator_eq(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                (a).clone()
+                    .bind_lvalue_const()
+                    .operator_eq(LvalueRef::bind((b).clone()))
+            }),
         );
     }
 }
@@ -921,15 +925,19 @@ impl NotEqualComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>>
         let a = a.as_pointer();
         let b = b.as_pointer();
         __return.write(
-            ({ Self::operator_ne(LvalueRef::bind((a).clone()), LvalueRef::bind((b).clone())) }),
+            ({
+                (a).clone()
+                    .bind_lvalue_const()
+                    .operator_ne(LvalueRef::bind((b).clone()))
+            }),
         );
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for p63_assign_input_iterators_Input {
-    fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
+    fn construct(self: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
         let args = args.as_pointer();
-        __return.write(args.read());
+        self.write(args.read());
     }
 }
 pub fn __cpp2rust_init_globals() {}

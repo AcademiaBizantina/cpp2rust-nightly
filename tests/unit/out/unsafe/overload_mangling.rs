@@ -22,7 +22,9 @@ pub unsafe fn twice_2(mut n: i32) -> i32 {
 #[is_nothrow_move_constructible]
 #[is_copy_constructible]
 #[derive(Copy, Clone, VaArg, CppRecord, Trivial)]
-pub struct Access_S_ {}
+pub struct Access_S_ {
+    __empty: u8,
+}
 impl Access_S_ {
     pub unsafe fn get_1(self: LvalueRef<Self>, mut p: *mut S) -> i32 {
         let this = (self.as_ptr() as *mut Access_S_);
@@ -218,12 +220,22 @@ unsafe fn main_0() -> i32 {
             }) == (102))
         )
     };
-    assert!((((&raw const s).bind_lvalue_const().apply_10(Some(inc_0), 1,)) == (102)));
-    assert!((((&raw const s).bind_lvalue_const().apply_11(Some(add_1), 1,)) == (111)));
     assert!(
         (((&raw const s)
             .bind_lvalue_const()
-            .apply_12(Some(twice_2), 3,))
+            .apply_10(Some(inc_0 as unsafe fn(*mut i32)), 1,))
+            == (102))
+    );
+    assert!(
+        (((&raw const s)
+            .bind_lvalue_const()
+            .apply_11(Some(add_1 as unsafe fn(*mut i32, i32)), 1,))
+            == (111))
+    );
+    assert!(
+        (((&raw const s)
+            .bind_lvalue_const()
+            .apply_12(Some(twice_2 as unsafe fn(i32) -> i32), 3,))
             == (106))
     );
     let c: i32 = 3;
@@ -234,7 +246,7 @@ unsafe fn main_0() -> i32 {
                 temporary!(__tmp_3 = ((1), (2_i64)));
                 (&raw const s).bind_lvalue_const().combine_13(
                     LvalueRef::bind(&mut __tmp_3),
-                    Some(twice_2),
+                    Some(twice_2 as unsafe fn(i32) -> i32),
                     (&c as *const i32),
                     4_u64,
                 )
@@ -249,7 +261,7 @@ unsafe fn main_0() -> i32 {
                 temporary!(__tmp_4 = ((1), (2)));
                 (&raw const s).bind_lvalue_const().combine_14(
                     LvalueRef::bind(&mut __tmp_4),
-                    Some(add_1),
+                    Some(add_1 as unsafe fn(*mut i32, i32)),
                     (&mut z as *mut i32),
                     5_u64,
                 )

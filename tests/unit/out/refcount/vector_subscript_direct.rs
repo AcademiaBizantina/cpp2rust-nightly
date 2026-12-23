@@ -316,15 +316,15 @@ fn main_0() -> i32 {
     assert!(({ (*a.borrow())[1_usize] } == 10));
     return 0;
 }
-impl Constructor<(RvalueRef<Self>,)> for Point {
-    fn construct(self: Ptr<Self>, __args: (RvalueRef<Self>,)) {
+impl Constructor<(LvalueRef<Const<Self>>,)> for Point {
+    fn construct(self: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
         let args = args.as_pointer();
         self.write(args.read());
     }
 }
-impl Constructor<(LvalueRef<Const<Self>>,)> for Point {
-    fn construct(self: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
+impl Constructor<(RvalueRef<Self>,)> for Point {
+    fn construct(self: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
         let args = args.as_pointer();
         self.write(args.read());

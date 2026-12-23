@@ -1,3 +1,4 @@
+#![feature(arbitrary_self_types, arbitrary_self_types_pointers)]
 #![allow(unsafe_op_in_unsafe_fn)]
 extern crate libc;
 use libc::*;
@@ -16,17 +17,17 @@ pub struct Alloc_Counted_ {
     pub id: i32,
 }
 impl Alloc_Counted_ {
-    pub unsafe fn allocate(this: LvalueRef<Self>, mut n: usize) -> *mut Counted {
-        let this = (this.as_ptr() as *mut Alloc_Counted_);
+    pub unsafe fn allocate(self: LvalueRef<Self>, mut n: usize) -> *mut Counted {
+        let this = (self.as_ptr() as *mut Alloc_Counted_);
         let mut size: usize = ::std::mem::size_of::<Counted>();
         return ((c_malloc(((n).wrapping_mul(size)))) as *mut Counted);
     }
-    pub unsafe fn deallocate(this: LvalueRef<Self>, mut p: *mut Counted, mut n: usize) {
-        let this = (this.as_ptr() as *mut Alloc_Counted_);
+    pub unsafe fn deallocate(self: LvalueRef<Self>, mut p: *mut Counted, mut n: usize) {
+        let this = (self.as_ptr() as *mut Alloc_Counted_);
         c_free((p as *mut ::libc::c_void));
     }
-    pub unsafe fn constructor_1(this: *mut Self) {
-        this.write(<Self as Default>::default());
+    pub unsafe fn constructor_1(self: *mut Self) {
+        self.write(<Self as Default>::default());
     }
 }
 impl Default for Alloc_Counted_ {
@@ -43,17 +44,17 @@ pub struct Alloc_int_ {
     pub id: i32,
 }
 impl Alloc_int_ {
-    pub unsafe fn allocate(this: LvalueRef<Self>, mut n: usize) -> *mut i32 {
-        let this = (this.as_ptr() as *mut Alloc_int_);
+    pub unsafe fn allocate(self: LvalueRef<Self>, mut n: usize) -> *mut i32 {
+        let this = (self.as_ptr() as *mut Alloc_int_);
         let mut size: usize = ::std::mem::size_of::<i32>();
         return ((c_malloc(((n).wrapping_mul(size)))) as *mut i32);
     }
-    pub unsafe fn deallocate(this: LvalueRef<Self>, mut p: *mut i32, mut n: usize) {
-        let this = (this.as_ptr() as *mut Alloc_int_);
+    pub unsafe fn deallocate(self: LvalueRef<Self>, mut p: *mut i32, mut n: usize) {
+        let this = (self.as_ptr() as *mut Alloc_int_);
         c_free((p as *mut ::libc::c_void));
     }
-    pub unsafe fn constructor_1(this: *mut Self) {
-        this.write(<Self as Default>::default());
+    pub unsafe fn constructor_1(self: *mut Self) {
+        self.write(<Self as Default>::default());
     }
 }
 impl Default for Alloc_int_ {
@@ -74,25 +75,25 @@ pub struct Counted {
     pub v: i32,
 }
 impl Counted {
-    pub unsafe fn constructor_1(this: *mut Self) {
-        (&raw mut (*this).v).write(7);
+    pub unsafe fn constructor_1(self: *mut Self) {
+        (&raw mut (*self).v).write(7);
         (*std::cell::LazyCell::force_mut(&mut *&raw mut defaults_0)).prefix_inc();
     }
-    pub unsafe fn constructor_2(this: *mut Self, other: LvalueRef<Const<Counted>>) {
+    pub unsafe fn constructor_2(self: *mut Self, other: LvalueRef<Const<Counted>>) {
         let other = (other.as_ptr() as *const Counted);
-        (&raw mut (*this).v).write((*other).v);
+        (&raw mut (*self).v).write((*other).v);
         (*std::cell::LazyCell::force_mut(&mut *&raw mut copies_1)).prefix_inc();
     }
-    pub unsafe fn constructor_3(this: *mut Self, other: RvalueRef<Counted>) {
+    pub unsafe fn constructor_3(self: *mut Self, other: RvalueRef<Counted>) {
         let other = (other.as_ptr() as *mut Counted);
-        (&raw mut (*this).v).write((*other).v);
+        (&raw mut (*self).v).write((*other).v);
         (*other).v = 0;
         (*std::cell::LazyCell::force_mut(&mut *&raw mut moves_2)).prefix_inc();
     }
 }
 impl Destructible for Counted {
-    unsafe fn destroy(this: LvalueRef<Self>) {
-        let this = (this.as_ptr() as *mut Counted);
+    unsafe fn destroy(self: LvalueRef<Self>) {
+        let this = (self.as_ptr() as *mut Counted);
         (*std::cell::LazyCell::force_mut(&mut *&raw mut destroyed_3)).prefix_inc();
     }
 }
@@ -221,12 +222,12 @@ pub struct FullAlloc_int_ {
     pub id: i32,
 }
 impl FullAlloc_int_ {
-    pub unsafe fn allocate(this: LvalueRef<Self>, mut n: usize) -> *mut i32 {
-        let this = (this.as_ptr() as *mut FullAlloc_int_);
+    pub unsafe fn allocate(self: LvalueRef<Self>, mut n: usize) -> *mut i32 {
+        let this = (self.as_ptr() as *mut FullAlloc_int_);
         return Box::leak((0..n).map(|_| 0_i32).collect::<Box<[i32]>>()).as_mut_ptr();
     }
-    pub unsafe fn deallocate(this: LvalueRef<Self>, mut p: *mut i32, mut n: usize) {
-        let this = (this.as_ptr() as *mut FullAlloc_int_);
+    pub unsafe fn deallocate(self: LvalueRef<Self>, mut p: *mut i32, mut n: usize) {
+        let this = (self.as_ptr() as *mut FullAlloc_int_);
         {
             let __p = p;
             if !__p.is_null() {
@@ -238,30 +239,30 @@ impl FullAlloc_int_ {
             }
         };
     }
-    pub unsafe fn construct(this: LvalueRef<Self>, mut p: *mut i32, value: LvalueRef<Const<i32>>) {
-        let this = (this.as_ptr() as *mut FullAlloc_int_);
+    pub unsafe fn construct(self: LvalueRef<Self>, mut p: *mut i32, value: LvalueRef<Const<i32>>) {
+        let this = (self.as_ptr() as *mut FullAlloc_int_);
         let value = (value.as_ptr() as *const i32);
         (*std::cell::LazyCell::force_mut(&mut *&raw mut allocator_constructed_9)).prefix_inc();
         (*p) = (*value);
     }
-    pub unsafe fn destroy(this: LvalueRef<Self>, mut p: *mut i32) {
-        let this = (this.as_ptr() as *mut FullAlloc_int_);
+    pub unsafe fn destroy_(self: LvalueRef<Self>, mut p: *mut i32) {
+        let this = (self.as_ptr() as *mut FullAlloc_int_);
         (*std::cell::LazyCell::force_mut(&mut *&raw mut allocator_destroyed_10)).prefix_inc();
     }
-    pub unsafe fn max_size(this: LvalueRef<Const<Self>>) -> usize {
-        let this = (this.as_ptr() as *const FullAlloc_int_);
+    pub unsafe fn max_size(self: LvalueRef<Const<Self>>) -> usize {
+        let this = (self.as_ptr() as *const FullAlloc_int_);
         return 100_usize;
     }
     pub unsafe fn select_on_container_copy_construction(
-        this: LvalueRef<Const<Self>>,
+        self: LvalueRef<Const<Self>>,
     ) -> FullAlloc_int_ {
-        let this = (this.as_ptr() as *const FullAlloc_int_);
+        let this = (self.as_ptr() as *const FullAlloc_int_);
         let mut a: FullAlloc_int_ = <FullAlloc_int_>::default();
         a.id = (((*this).id) + (1));
         return a;
     }
-    pub unsafe fn constructor_1(this: *mut Self) {
-        this.write(<Self as Default>::default());
+    pub unsafe fn constructor_1(self: *mut Self) {
+        self.write(<Self as Default>::default());
     }
 }
 impl Default for FullAlloc_int_ {
@@ -278,37 +279,37 @@ pub struct p6_construct_member_Input {
     pub p: *mut i32,
 }
 impl p6_construct_member_Input {
-    pub unsafe fn operator_deref(this: LvalueRef<Const<Self>>) -> LvalueRef<i32> {
-        let this = (this.as_ptr() as *const p6_construct_member_Input);
+    pub unsafe fn operator_deref(self: LvalueRef<Const<Self>>) -> LvalueRef<i32> {
+        let this = (self.as_ptr() as *const p6_construct_member_Input);
         return LvalueRef::bind(&mut (*(*this).p));
     }
-    pub unsafe fn operator_inc_2(this: LvalueRef<Self>) -> LvalueRef<p6_construct_member_Input> {
-        let this = (this.as_ptr() as *mut p6_construct_member_Input);
+    pub unsafe fn operator_inc_2(self: LvalueRef<Self>) -> LvalueRef<p6_construct_member_Input> {
+        let this = (self.as_ptr() as *mut p6_construct_member_Input);
         (*this).p.prefix_inc();
         return LvalueRef::bind(&mut (*this));
     }
     pub unsafe fn operator_post_inc_3(
-        this: LvalueRef<Self>,
+        self: LvalueRef<Self>,
         mut _a0: i32,
     ) -> p6_construct_member_Input {
-        let this = (this.as_ptr() as *mut p6_construct_member_Input);
+        let this = (self.as_ptr() as *mut p6_construct_member_Input);
         let mut old: p6_construct_member_Input = (*this);
         (*this).p.prefix_inc();
         return old;
     }
     pub unsafe fn operator_eq(
-        this: LvalueRef<Const<Self>>,
+        self: LvalueRef<Const<Self>>,
         other: LvalueRef<Const<p6_construct_member_Input>>,
     ) -> bool {
-        let this = (this.as_ptr() as *const p6_construct_member_Input);
+        let this = (self.as_ptr() as *const p6_construct_member_Input);
         let other = (other.as_ptr() as *const p6_construct_member_Input);
         return (((*this).p) == ((*other).p));
     }
     pub unsafe fn operator_ne(
-        this: LvalueRef<Const<Self>>,
+        self: LvalueRef<Const<Self>>,
         other: LvalueRef<Const<p6_construct_member_Input>>,
     ) -> bool {
-        let this = (this.as_ptr() as *const p6_construct_member_Input);
+        let this = (self.as_ptr() as *const p6_construct_member_Input);
         let other = (other.as_ptr() as *const p6_construct_member_Input);
         return (((*this).p) != ((*other).p));
     }
@@ -384,10 +385,10 @@ pub struct p6_construct_member_not_constructible_PointAlloc_p6_construct_member_
 }
 impl p6_construct_member_not_constructible_PointAlloc_p6_construct_member_not_constructible_Point_ {
     pub unsafe fn allocate(
-        this: LvalueRef<Self>,
+        self: LvalueRef<Self>,
         mut n: usize,
     ) -> *mut p6_construct_member_not_constructible_Point {
-        let this = (this.as_ptr() as *mut p6_construct_member_not_constructible_PointAlloc_p6_construct_member_not_constructible_Point_ );
+        let this = (self.as_ptr() as *mut p6_construct_member_not_constructible_PointAlloc_p6_construct_member_not_constructible_Point_ );
         return Box::leak(
             (0..n)
                 .map(|_| <p6_construct_member_not_constructible_Point>::default())
@@ -396,11 +397,11 @@ impl p6_construct_member_not_constructible_PointAlloc_p6_construct_member_not_co
         .as_mut_ptr();
     }
     pub unsafe fn deallocate(
-        this: LvalueRef<Self>,
+        self: LvalueRef<Self>,
         mut p: *mut p6_construct_member_not_constructible_Point,
         mut n: usize,
     ) {
-        let this = (this.as_ptr() as *mut p6_construct_member_not_constructible_PointAlloc_p6_construct_member_not_constructible_Point_ );
+        let this = (self.as_ptr() as *mut p6_construct_member_not_constructible_PointAlloc_p6_construct_member_not_constructible_Point_ );
         {
             let __p = p;
             if !__p.is_null() {
@@ -481,11 +482,13 @@ unsafe fn main_0() -> i32 {
     return 0;
 }
 impl Cpp17AllocatorConstruct<i32, (LvalueRef<i32>,)> for FullAlloc_int_ {
-    unsafe fn construct(a: LvalueRef<Self>, p: *mut i32, __args: (LvalueRef<i32>,)) {
+    unsafe fn construct(self: LvalueRef<Self>, p: *mut i32, __args: (LvalueRef<i32>,)) {
         let (args,) = __args;
-        let a = (a.as_ptr() as *mut Self);
+        let a = (self.as_ptr() as *mut Self);
         let args = (args.as_ptr() as *mut i32);
-        &(Self::construct(LvalueRef::bind(&raw mut (*a)), p, LvalueRef::bind(args)));
+        &((&raw mut (*a))
+            .bind_lvalue()
+            .construct(p, LvalueRef::bind(args)));
     }
     unsafe fn construct_at(__return: *mut i32, a: LvalueRef<Self>, __args: (LvalueRef<i32>,)) {
         let (args,) = __args;
@@ -503,13 +506,13 @@ impl Cpp17Allocator for Alloc_Counted_ {
     type PropagateOnContainerMoveAssignment = FalseType;
     type PropagateOnContainerSwap = FalseType;
     type IsAlwaysEqual = FalseType;
-    unsafe fn allocate(a: LvalueRef<Self>, n: usize) -> *mut Counted {
-        let a = (a.as_ptr() as *mut Self);
-        Self::allocate(LvalueRef::bind(&raw mut (*a)), n)
+    unsafe fn allocate(self: LvalueRef<Self>, n: usize) -> *mut Counted {
+        let a = (self.as_ptr() as *mut Self);
+        (&raw mut (*a)).bind_lvalue().allocate(n)
     }
-    unsafe fn deallocate(a: LvalueRef<Self>, p: *mut Counted, n: usize) {
-        let a = (a.as_ptr() as *mut Self);
-        &(Self::deallocate(LvalueRef::bind(&raw mut (*a)), p, n));
+    unsafe fn deallocate(self: LvalueRef<Self>, p: *mut Counted, n: usize) {
+        let a = (self.as_ptr() as *mut Self);
+        &((&raw mut (*a)).bind_lvalue().deallocate(p, n));
     }
 }
 impl Cpp17AllocatorConstruct<Counted, ()> for Alloc_Counted_ {
@@ -520,9 +523,9 @@ impl Cpp17AllocatorConstruct<Counted, ()> for Alloc_Counted_ {
     }
 }
 impl Constructor<()> for Alloc_Counted_ {
-    unsafe fn construct(__return: *mut Self, __args: ()) {
+    unsafe fn construct(self: *mut Self, __args: ()) {
         let () = __args;
-        __return.write(<Self>::default());
+        self.write(<Self>::default());
     }
 }
 impl Cpp17AllocatorConstruct<Counted, (RvalueRef<Counted>,)> for Alloc_Counted_ {
@@ -557,21 +560,21 @@ impl Cpp17Allocator for Alloc_int_ {
     type PropagateOnContainerMoveAssignment = FalseType;
     type PropagateOnContainerSwap = FalseType;
     type IsAlwaysEqual = FalseType;
-    unsafe fn allocate(a: LvalueRef<Self>, n: usize) -> *mut i32 {
-        let a = (a.as_ptr() as *mut Self);
-        Self::allocate(LvalueRef::bind(&raw mut (*a)), n)
+    unsafe fn allocate(self: LvalueRef<Self>, n: usize) -> *mut i32 {
+        let a = (self.as_ptr() as *mut Self);
+        (&raw mut (*a)).bind_lvalue().allocate(n)
     }
-    unsafe fn deallocate(a: LvalueRef<Self>, p: *mut i32, n: usize) {
-        let a = (a.as_ptr() as *mut Self);
-        &(Self::deallocate(LvalueRef::bind(&raw mut (*a)), p, n));
+    unsafe fn deallocate(self: LvalueRef<Self>, p: *mut i32, n: usize) {
+        let a = (self.as_ptr() as *mut Self);
+        &((&raw mut (*a)).bind_lvalue().deallocate(p, n));
     }
 }
 impl Cpp17AllocatorDestroy<i32> for Alloc_int_ {}
 impl Constructor<(LvalueRef<Const<Self>>,)> for Alloc_int_ {
-    unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<Self>>,)) {
+    unsafe fn construct(self: *mut Self, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
         let args = (args.as_ptr() as *const Self);
-        __return.write((*args));
+        self.write((*args));
     }
 }
 impl Cpp17AllocatorConstruct<i32, (RvalueRef<i32>,)> for Alloc_int_ {
@@ -595,9 +598,9 @@ impl Cpp17AllocatorConstruct<i32, (LvalueRef<Const<i32>>,)> for Alloc_int_ {
     }
 }
 impl Cpp17AllocatorDestroy<i32> for FullAlloc_int_ {
-    unsafe fn destroy(a: LvalueRef<Self>, p: *mut i32) {
-        let a = (a.as_ptr() as *mut Self);
-        &(Self::destroy(LvalueRef::bind(&raw mut (*a)), p));
+    unsafe fn destroy(self: LvalueRef<Self>, p: *mut i32) {
+        let a = (self.as_ptr() as *mut Self);
+        &((&raw mut (*a)).bind_lvalue().destroy_(p));
     }
 }
 impl Cpp17Allocator for FullAlloc_int_ {
@@ -608,40 +611,44 @@ impl Cpp17Allocator for FullAlloc_int_ {
     type PropagateOnContainerMoveAssignment = FalseType;
     type PropagateOnContainerSwap = FalseType;
     type IsAlwaysEqual = FalseType;
-    unsafe fn allocate(a: LvalueRef<Self>, n: usize) -> *mut i32 {
-        let a = (a.as_ptr() as *mut Self);
-        Self::allocate(LvalueRef::bind(&raw mut (*a)), n)
+    unsafe fn allocate(self: LvalueRef<Self>, n: usize) -> *mut i32 {
+        let a = (self.as_ptr() as *mut Self);
+        (&raw mut (*a)).bind_lvalue().allocate(n)
     }
-    unsafe fn deallocate(a: LvalueRef<Self>, p: *mut i32, n: usize) {
-        let a = (a.as_ptr() as *mut Self);
-        &(Self::deallocate(LvalueRef::bind(&raw mut (*a)), p, n));
+    unsafe fn deallocate(self: LvalueRef<Self>, p: *mut i32, n: usize) {
+        let a = (self.as_ptr() as *mut Self);
+        &((&raw mut (*a)).bind_lvalue().deallocate(p, n));
     }
-    unsafe fn max_size(a: LvalueRef<Const<Self>>) -> usize {
-        let a = (a.as_ptr() as *const Self);
-        Self::max_size(LvalueRef::bind(&raw const (*a)))
+    unsafe fn max_size(self: LvalueRef<Const<Self>>) -> usize {
+        let a = (self.as_ptr() as *const Self);
+        (&raw const (*a)).bind_lvalue_const().max_size()
     }
     unsafe fn select_on_container_copy_construction(
         __return: *mut Self,
         a: LvalueRef<Const<Self>>,
     ) {
         let a = (a.as_ptr() as *const Self);
-        __return.write(Self::select_on_container_copy_construction(
-            LvalueRef::bind(&raw const (*a)),
-        ));
+        __return.write(
+            (&raw const (*a))
+                .bind_lvalue_const()
+                .select_on_container_copy_construction(),
+        );
     }
 }
 impl Constructor<()> for FullAlloc_int_ {
-    unsafe fn construct(__return: *mut Self, __args: ()) {
+    unsafe fn construct(self: *mut Self, __args: ()) {
         let () = __args;
-        __return.write(<Self>::default());
+        self.write(<Self>::default());
     }
 }
 impl Cpp17AllocatorConstruct<i32, (RvalueRef<i32>,)> for FullAlloc_int_ {
-    unsafe fn construct(a: LvalueRef<Self>, p: *mut i32, __args: (RvalueRef<i32>,)) {
+    unsafe fn construct(self: LvalueRef<Self>, p: *mut i32, __args: (RvalueRef<i32>,)) {
         let (args,) = __args;
-        let a = (a.as_ptr() as *mut Self);
+        let a = (self.as_ptr() as *mut Self);
         let args = (args.as_ptr() as *mut i32);
-        &(Self::construct(LvalueRef::bind(&raw mut (*a)), p, LvalueRef::bind(args)));
+        &((&raw mut (*a))
+            .bind_lvalue()
+            .construct(p, LvalueRef::bind(args)));
     }
     unsafe fn construct_at(__return: *mut i32, a: LvalueRef<Self>, __args: (RvalueRef<i32>,)) {
         let (args,) = __args;
@@ -651,11 +658,13 @@ impl Cpp17AllocatorConstruct<i32, (RvalueRef<i32>,)> for FullAlloc_int_ {
     }
 }
 impl Cpp17AllocatorConstruct<i32, (LvalueRef<Const<i32>>,)> for FullAlloc_int_ {
-    unsafe fn construct(a: LvalueRef<Self>, p: *mut i32, __args: (LvalueRef<Const<i32>>,)) {
+    unsafe fn construct(self: LvalueRef<Self>, p: *mut i32, __args: (LvalueRef<Const<i32>>,)) {
         let (args,) = __args;
-        let a = (a.as_ptr() as *mut Self);
+        let a = (self.as_ptr() as *mut Self);
         let args = (args.as_ptr() as *const i32);
-        &(Self::construct(LvalueRef::bind(&raw mut (*a)), p, LvalueRef::bind(args)));
+        &((&raw mut (*a))
+            .bind_lvalue()
+            .construct(p, LvalueRef::bind(args)));
     }
     unsafe fn construct_at(
         __return: *mut i32,
@@ -669,56 +678,56 @@ impl Cpp17AllocatorConstruct<i32, (LvalueRef<Const<i32>>,)> for FullAlloc_int_ {
     }
 }
 impl Cpp17AllocatorDestroy<p6_construct_member_not_constructible_Point > for p6_construct_member_not_constructible_PointAlloc_p6_construct_member_not_constructible_Point_ { }
-impl Cpp17Allocator for p6_construct_member_not_constructible_PointAlloc_p6_construct_member_not_constructible_Point_ { type ValueType = p6_construct_member_not_constructible_Point ; type DifferenceType = isize ; type SizeType = usize ; type PropagateOnContainerCopyAssignment = FalseType ; type PropagateOnContainerMoveAssignment = FalseType ; type PropagateOnContainerSwap = FalseType ; type IsAlwaysEqual = TrueType ; unsafe fn allocate ( a: LvalueRef<Self >, n: usize , ) -> *mut p6_construct_member_not_constructible_Point { let a = (a.as_ptr() as *mut Self ); Self :: allocate ( LvalueRef::bind(&raw mut ( * a ) ) , n , ) } unsafe fn deallocate ( a: LvalueRef<Self >, p: *mut p6_construct_member_not_constructible_Point , n: usize , ) { let a = (a.as_ptr() as *mut Self ); & ( Self :: deallocate ( LvalueRef::bind(&raw mut ( * a ) ) , p , n , ) ) ;
+impl Cpp17Allocator for p6_construct_member_not_constructible_PointAlloc_p6_construct_member_not_constructible_Point_ { type ValueType = p6_construct_member_not_constructible_Point ; type DifferenceType = isize ; type SizeType = usize ; type PropagateOnContainerCopyAssignment = FalseType ; type PropagateOnContainerMoveAssignment = FalseType ; type PropagateOnContainerSwap = FalseType ; type IsAlwaysEqual = TrueType ; unsafe fn allocate ( self: LvalueRef<Self >, n: usize , ) -> *mut p6_construct_member_not_constructible_Point { let a = (self.as_ptr() as *mut Self ); ( &raw mut ( * a ) ) .bind_lvalue() . allocate ( n , ) } unsafe fn deallocate ( self: LvalueRef<Self >, p: *mut p6_construct_member_not_constructible_Point , n: usize , ) { let a = (self.as_ptr() as *mut Self ); & ( ( &raw mut ( * a ) ) .bind_lvalue() . deallocate ( p , n , ) ) ;
 } }
-impl Constructor<()> for p6_construct_member_not_constructible_PointAlloc_p6_construct_member_not_constructible_Point_ { unsafe fn construct ( __return: *mut Self , __args: () ) { let () = __args; __return .write ( <Self >::default() ) ;
+impl Constructor<()> for p6_construct_member_not_constructible_PointAlloc_p6_construct_member_not_constructible_Point_ { unsafe fn construct ( self: *mut Self , __args: () ) { let () = __args; self .write ( <Self >::default() ) ;
 } }
 impl Cpp17AllocatorConstruct<p6_construct_member_not_constructible_Point , (LvalueRef<Const<p6_construct_member_not_constructible_Point >>,)> for p6_construct_member_not_constructible_PointAlloc_p6_construct_member_not_constructible_Point_ { unsafe fn construct_at ( __return: *mut p6_construct_member_not_constructible_Point , a: LvalueRef<Self >, __args: (LvalueRef<Const<p6_construct_member_not_constructible_Point >>,) ) { let (args,) = __args; let a = (a.as_ptr() as *mut Self ); let args = (args.as_ptr() as *const p6_construct_member_not_constructible_Point ); __return .write ( ( * args ) ) ;
 } }
 impl Constructor<(LvalueRef<Const<Self>>,)> for FullAlloc_int_ {
-    unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<Self>>,)) {
+    unsafe fn construct(self: *mut Self, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
         let args = (args.as_ptr() as *const Self);
-        __return.write((*args));
+        self.write((*args));
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for Alloc_Counted_ {
-    unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<Self>>,)) {
+    unsafe fn construct(self: *mut Self, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
         let args = (args.as_ptr() as *const Self);
-        __return.write((*args));
+        self.write((*args));
     }
 }
 impl Constructor<()> for Counted {
-    unsafe fn construct(__return: *mut Self, __args: ()) {
+    unsafe fn construct(self: *mut Self, __args: ()) {
         let () = __args;
-        Counted::constructor_1(__return);
+        Counted::constructor_1(self);
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for Counted {
-    unsafe fn construct(__return: *mut Self, __args: (RvalueRef<Self>,)) {
+    unsafe fn construct(self: *mut Self, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
         let args = (args.as_ptr() as *mut Self);
-        Counted::constructor_3(__return, RvalueRef::bind(args));
+        Counted::constructor_3(self, RvalueRef::bind(args));
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for Counted {
-    unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<Self>>,)) {
+    unsafe fn construct(self: *mut Self, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
         let args = (args.as_ptr() as *const Self);
-        Counted::constructor_2(__return, LvalueRef::bind(args));
+        Counted::constructor_2(self, LvalueRef::bind(args));
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for Alloc_int_ {
-    unsafe fn construct(__return: *mut Self, __args: (RvalueRef<Self>,)) {
+    unsafe fn construct(self: *mut Self, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
         let args = (args.as_ptr() as *mut Self);
-        __return.write((*args));
+        self.write((*args));
     }
 }
 impl Swappable for p6_construct_member_Input {
-    unsafe fn swap(t: LvalueRef<Self>, u: LvalueRef<Self>) {
-        let t = (t.as_ptr() as *mut Self);
+    unsafe fn swap(self: LvalueRef<Self>, u: LvalueRef<Self>) {
+        let t = (self.as_ptr() as *mut Self);
         let u = (u.as_ptr() as *mut Self);
         swap((t).bind_lvalue(), (u).bind_lvalue());
     }
@@ -728,7 +737,7 @@ impl Indirection<LvalueRef<Const<Self>>> for p6_construct_member_Input {
     unsafe fn indirection(a: LvalueRef<Const<Self>>) -> LvalueRef<i32> {
         let a = (a.as_ptr() as *const Self);
         LvalueRef::bind(
-            &mut (*((Self::operator_deref(LvalueRef::bind(&raw const (*a)))).as_ptr() as *mut i32)),
+            &mut (*(((&raw const (*a)).bind_lvalue_const().operator_deref()).as_ptr() as *mut i32)),
         )
     }
 }
@@ -737,7 +746,7 @@ impl PrefixIncrement<LvalueRef<Self>> for p6_construct_member_Input {
     unsafe fn prefix_increment(a: LvalueRef<Self>) -> LvalueRef<Self> {
         let a = (a.as_ptr() as *mut Self);
         LvalueRef::bind(
-            &mut (*((Self::operator_inc_2(LvalueRef::bind(&raw mut (*a)))).as_ptr() as *mut Self)),
+            &mut (*(((&raw mut (*a)).bind_lvalue().operator_inc_2()).as_ptr() as *mut Self)),
         )
     }
 }
@@ -745,39 +754,39 @@ impl PostfixIncrement<LvalueRef<Self>> for p6_construct_member_Input {
     type PostfixIncrementResult = Self;
     unsafe fn postfix_increment(__return: *mut Self, a: LvalueRef<Self>) {
         let a = (a.as_ptr() as *mut Self);
-        __return.write(Self::operator_post_inc_3(LvalueRef::bind(&raw mut (*a)), 0));
+        __return.write((&raw mut (*a)).bind_lvalue().operator_post_inc_3(0));
     }
 }
-impl Constructor<(LvalueRef<Const<Self >>,)> for p6_construct_member_not_constructible_PointAlloc_p6_construct_member_not_constructible_Point_ { unsafe fn construct ( __return: *mut Self , __args: (LvalueRef<Const<Self >>,) ) { let (args,) = __args; let args = (args.as_ptr() as *const Self ); __return .write ( ( * args ) ) ;
+impl Constructor<(LvalueRef<Const<Self >>,)> for p6_construct_member_not_constructible_PointAlloc_p6_construct_member_not_constructible_Point_ { unsafe fn construct ( self: *mut Self , __args: (LvalueRef<Const<Self >>,) ) { let (args,) = __args; let args = (args.as_ptr() as *const Self ); self .write ( ( * args ) ) ;
 } }
 impl Cpp17AllocatorConstruct<p6_construct_member_not_constructible_Point , (RvalueRef<p6_construct_member_not_constructible_Point >,)> for p6_construct_member_not_constructible_PointAlloc_p6_construct_member_not_constructible_Point_ { unsafe fn construct_at ( __return: *mut p6_construct_member_not_constructible_Point , a: LvalueRef<Self >, __args: (RvalueRef<p6_construct_member_not_constructible_Point >,) ) { let (args,) = __args; let a = (a.as_ptr() as *mut Self ); let args = (args.as_ptr() as *mut p6_construct_member_not_constructible_Point ); __return .write ( ( * args ) ) ;
 } }
 impl Constructor<(LvalueRef<Const<Self>>,)> for p6_construct_member_not_constructible_Point {
-    unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<Self>>,)) {
+    unsafe fn construct(self: *mut Self, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
         let args = (args.as_ptr() as *const Self);
-        __return.write((*args));
+        self.write((*args));
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for FullAlloc_int_ {
-    unsafe fn construct(__return: *mut Self, __args: (RvalueRef<Self>,)) {
+    unsafe fn construct(self: *mut Self, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
         let args = (args.as_ptr() as *mut Self);
-        __return.write((*args));
+        self.write((*args));
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for Alloc_Counted_ {
-    unsafe fn construct(__return: *mut Self, __args: (RvalueRef<Self>,)) {
+    unsafe fn construct(self: *mut Self, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
         let args = (args.as_ptr() as *mut Self);
-        __return.write((*args));
+        self.write((*args));
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for p6_construct_member_Input {
-    unsafe fn construct(__return: *mut Self, __args: (LvalueRef<Const<Self>>,)) {
+    unsafe fn construct(self: *mut Self, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
         let args = (args.as_ptr() as *const Self);
-        __return.write((*args));
+        self.write((*args));
     }
 }
 impl Cpp17EqualityComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>>
@@ -787,10 +796,11 @@ impl Cpp17EqualityComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>
     unsafe fn equal(__return: *mut bool, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
         let a = (a.as_ptr() as *const Self);
         let b = (b.as_ptr() as *const Self);
-        __return.write(Self::operator_eq(
-            LvalueRef::bind(&raw const (*a)),
-            LvalueRef::bind(b),
-        ));
+        __return.write(
+            (&raw const (*a))
+                .bind_lvalue_const()
+                .operator_eq(LvalueRef::bind(b)),
+        );
     }
 }
 impl NotEqualComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>>
@@ -800,26 +810,27 @@ impl NotEqualComparable<Self, LvalueRef<Const<Self>>, LvalueRef<Const<Self>>>
     unsafe fn not_equal(__return: *mut bool, a: LvalueRef<Const<Self>>, b: LvalueRef<Const<Self>>) {
         let a = (a.as_ptr() as *const Self);
         let b = (b.as_ptr() as *const Self);
-        __return.write(Self::operator_ne(
-            LvalueRef::bind(&raw const (*a)),
-            LvalueRef::bind(b),
-        ));
+        __return.write(
+            (&raw const (*a))
+                .bind_lvalue_const()
+                .operator_ne(LvalueRef::bind(b)),
+        );
     }
 }
-impl Constructor<(RvalueRef<Self >,)> for p6_construct_member_not_constructible_PointAlloc_p6_construct_member_not_constructible_Point_ { unsafe fn construct ( __return: *mut Self , __args: (RvalueRef<Self >,) ) { let (args,) = __args; let args = (args.as_ptr() as *mut Self ); __return .write ( ( * args ) ) ;
+impl Constructor<(RvalueRef<Self >,)> for p6_construct_member_not_constructible_PointAlloc_p6_construct_member_not_constructible_Point_ { unsafe fn construct ( self: *mut Self , __args: (RvalueRef<Self >,) ) { let (args,) = __args; let args = (args.as_ptr() as *mut Self ); self .write ( ( * args ) ) ;
 } }
 impl Constructor<(RvalueRef<Self>,)> for p6_construct_member_not_constructible_Point {
-    unsafe fn construct(__return: *mut Self, __args: (RvalueRef<Self>,)) {
+    unsafe fn construct(self: *mut Self, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
         let args = (args.as_ptr() as *mut Self);
-        __return.write((*args));
+        self.write((*args));
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for p6_construct_member_Input {
-    unsafe fn construct(__return: *mut Self, __args: (RvalueRef<Self>,)) {
+    unsafe fn construct(self: *mut Self, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
         let args = (args.as_ptr() as *mut Self);
-        __return.write((*args));
+        self.write((*args));
     }
 }
 pub unsafe fn __cpp2rust_init_globals() {

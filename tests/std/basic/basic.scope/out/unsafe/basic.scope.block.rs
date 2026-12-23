@@ -84,9 +84,7 @@ pub unsafe fn test_7() {
     {
         let mut condition: p1_1_condition_variable_visible_in_else_ConvertsToBool =
             p1_1_condition_variable_visible_in_else_ConvertsToBool { value: 0 };
-        let _dtor_condition = std::mem::DropGuard::new(&raw mut condition, |__p| unsafe {
-            Destructible::destroy(ReferenceBinding::bind_lvalue(__p))
-        });
+        let _dtor_condition = DestroyGuard::new(&raw mut condition);
         if (&raw const condition).bind_lvalue_const().to_bool() {
             (*std::cell::LazyCell::force_mut(&mut *&raw mut then_runs_4)).prefix_inc();
         } else {
@@ -101,9 +99,7 @@ pub unsafe fn test_7() {
     {
         let mut condition: p1_1_condition_variable_visible_in_else_ConvertsToBool =
             p1_1_condition_variable_visible_in_else_ConvertsToBool { value: 6 };
-        let _dtor_condition = std::mem::DropGuard::new(&raw mut condition, |__p| unsafe {
-            Destructible::destroy(ReferenceBinding::bind_lvalue(__p))
-        });
+        let _dtor_condition = DestroyGuard::new(&raw mut condition);
         if (&raw const condition).bind_lvalue_const().to_bool() {
             (*std::cell::LazyCell::force_mut(&mut *&raw mut then_runs_4)).prefix_inc();
             assert!(((condition.value) == (6)));

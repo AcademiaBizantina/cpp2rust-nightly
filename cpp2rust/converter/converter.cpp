@@ -753,8 +753,8 @@ void Converter::EmitRequirementMethod(const clang::FunctionDecl *method,
       has_pack ? pattern->getNumParams() - 1 : method->getNumParams();
   auto params = method->parameters();
   static constexpr llvm::StringRef kReceiverMethods[] = {
-      "construct",     "assign_from", "swap",     "allocate",
-      "allocate_hint", "deallocate",  "max_size", "destroy"};
+      "construct",  "assign_from", "swap",    "allocate", "allocate_hint",
+      "deallocate", "max_size",    "destroy", "invoke"};
   bool has_receiver = llvm::is_contained(kReceiverMethods, method->getName());
   std::string_view slot =
       has_receiver ? keyword::kSelfValue : std::string_view("__return");

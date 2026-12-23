@@ -1,3 +1,4 @@
+#![feature(arbitrary_self_types)]
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -13,12 +14,12 @@ use std::rc::{Rc, Weak};
 #[byte_size(1)]
 pub struct TestAllocator_int_ {}
 impl TestAllocator_int_ {
-    pub fn allocate(this: LvalueRef<Self>, mut n: usize) -> Ptr<i32> {
-        let this = this.as_pointer();
+    pub fn allocate(self: LvalueRef<Self>, mut n: usize) -> Ptr<i32> {
+        let this = self.as_pointer();
         return Ptr::alloc_array((0..n).map(|_| 0_i32).collect::<Box<[i32]>>());
     }
-    pub fn deallocate(this: LvalueRef<Self>, mut p: Ptr<i32>, mut _a1: usize) {
-        let this = this.as_pointer();
+    pub fn deallocate(self: LvalueRef<Self>, mut p: Ptr<i32>, mut _a1: usize) {
+        let this = self.as_pointer();
         p.delete();
     }
 }
@@ -29,12 +30,12 @@ impl TestAllocator_int_ {
 #[byte_size(1)]
 pub struct TestAllocator_double_ {}
 impl TestAllocator_double_ {
-    pub fn allocate(this: LvalueRef<Self>, mut n: usize) -> Ptr<f64> {
-        let this = this.as_pointer();
+    pub fn allocate(self: LvalueRef<Self>, mut n: usize) -> Ptr<f64> {
+        let this = self.as_pointer();
         return Ptr::alloc_array((0..n).map(|_| 0_f64).collect::<Box<[f64]>>());
     }
-    pub fn deallocate(this: LvalueRef<Self>, mut p: Ptr<f64>, mut _a1: usize) {
-        let this = this.as_pointer();
+    pub fn deallocate(self: LvalueRef<Self>, mut p: Ptr<f64>, mut _a1: usize) {
+        let this = self.as_pointer();
         p.delete();
     }
 }
@@ -489,13 +490,13 @@ impl Cpp17Allocator for TestAllocator_int_ {
     type PropagateOnContainerMoveAssignment = FalseType;
     type PropagateOnContainerSwap = FalseType;
     type IsAlwaysEqual = TrueType;
-    fn allocate(a: LvalueRef<Self>, n: usize) -> Ptr<i32> {
-        let a = a.as_pointer();
-        ({ Self::allocate(LvalueRef::bind((a).clone()), n) })
+    fn allocate(self: LvalueRef<Self>, n: usize) -> Ptr<i32> {
+        let a = self.as_pointer();
+        ({ (a).clone().bind_lvalue().allocate(n) })
     }
-    fn deallocate(a: LvalueRef<Self>, p: Ptr<i32>, n: usize) {
-        let a = a.as_pointer();
-        &({ Self::deallocate(LvalueRef::bind((a).clone()), (p).clone(), n) });
+    fn deallocate(self: LvalueRef<Self>, p: Ptr<i32>, n: usize) {
+        let a = self.as_pointer();
+        &({ (a).clone().bind_lvalue().deallocate((p).clone(), n) });
     }
 }
 impl Cpp17AllocatorConstruct<i32, (RvalueRef<i32>,)> for TestAllocator_int_ {
@@ -507,9 +508,9 @@ impl Cpp17AllocatorConstruct<i32, (RvalueRef<i32>,)> for TestAllocator_int_ {
     }
 }
 impl Constructor<()> for TestAllocator_int_ {
-    fn construct(__return: Ptr<Self>, __args: ()) {
+    fn construct(self: Ptr<Self>, __args: ()) {
         let () = __args;
-        __return.write(<Self>::default());
+        self.write(<Self>::default());
     }
 }
 impl Cpp17AllocatorConstruct<i32, ()> for TestAllocator_int_ {
@@ -528,10 +529,10 @@ impl Cpp17AllocatorConstruct<i32, (LvalueRef<Const<i32>>,)> for TestAllocator_in
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for TestAllocator_int_ {
-    fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
+    fn construct(self: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
         let args = args.as_pointer();
-        __return.write(args.read());
+        self.write(args.read());
     }
 }
 impl Cpp17AllocatorDestroy<f64> for TestAllocator_double_ {}
@@ -543,13 +544,13 @@ impl Cpp17Allocator for TestAllocator_double_ {
     type PropagateOnContainerMoveAssignment = FalseType;
     type PropagateOnContainerSwap = FalseType;
     type IsAlwaysEqual = TrueType;
-    fn allocate(a: LvalueRef<Self>, n: usize) -> Ptr<f64> {
-        let a = a.as_pointer();
-        ({ Self::allocate(LvalueRef::bind((a).clone()), n) })
+    fn allocate(self: LvalueRef<Self>, n: usize) -> Ptr<f64> {
+        let a = self.as_pointer();
+        ({ (a).clone().bind_lvalue().allocate(n) })
     }
-    fn deallocate(a: LvalueRef<Self>, p: Ptr<f64>, n: usize) {
-        let a = a.as_pointer();
-        &({ Self::deallocate(LvalueRef::bind((a).clone()), (p).clone(), n) });
+    fn deallocate(self: LvalueRef<Self>, p: Ptr<f64>, n: usize) {
+        let a = self.as_pointer();
+        &({ (a).clone().bind_lvalue().deallocate((p).clone(), n) });
     }
 }
 impl Cpp17AllocatorConstruct<f64, (LvalueRef<Const<f64>>,)> for TestAllocator_double_ {
@@ -561,23 +562,23 @@ impl Cpp17AllocatorConstruct<f64, (LvalueRef<Const<f64>>,)> for TestAllocator_do
     }
 }
 impl Constructor<()> for TestAllocator_double_ {
-    fn construct(__return: Ptr<Self>, __args: ()) {
+    fn construct(self: Ptr<Self>, __args: ()) {
         let () = __args;
-        __return.write(<Self>::default());
+        self.write(<Self>::default());
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for TestAllocator_int_ {
-    fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
+    fn construct(self: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
         let args = args.as_pointer();
-        __return.write(args.read());
+        self.write(args.read());
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for TestAllocator_double_ {
-    fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
+    fn construct(self: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
         let args = args.as_pointer();
-        __return.write(args.read());
+        self.write(args.read());
     }
 }
 impl Cpp17AllocatorConstruct<f64, (RvalueRef<f64>,)> for TestAllocator_double_ {
@@ -589,10 +590,10 @@ impl Cpp17AllocatorConstruct<f64, (RvalueRef<f64>,)> for TestAllocator_double_ {
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for TestAllocator_double_ {
-    fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
+    fn construct(self: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
         let args = args.as_pointer();
-        __return.write(args.read());
+        self.write(args.read());
     }
 }
 pub fn __cpp2rust_init_globals() {}

@@ -55,11 +55,11 @@ impl Dropped {
     }
     pub unsafe fn constructor_2(self: *mut Self, _a0: LvalueRef<Const<Dropped>>) {
         let _a0 = (_a0.as_ptr() as *const Dropped);
-        (&raw mut (*this).__empty).write(0);
+        (&raw mut (*self).__empty).write(0);
     }
     pub unsafe fn constructor_3(self: *mut Self, _a0: RvalueRef<Dropped>) {
         let _a0 = (_a0.as_ptr() as *mut Dropped);
-        (&raw mut (*this).__empty).write(0);
+        (&raw mut (*self).__empty).write(0);
     }
 }
 impl Destructible for Dropped {

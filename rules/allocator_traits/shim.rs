@@ -32,7 +32,7 @@ pub trait Cpp17Allocator: CopyConstructible {
         n: Self::SizeType,
         _hint: AnyPtr,
     ) -> Ptr<Self::ValueType> {
-        Self::allocate(this, n)
+        Self::allocate(self, n)
     }
 
     fn max_size(self: LvalueRef<Const<Self>>) -> Self::SizeType {
@@ -69,7 +69,7 @@ pub trait Cpp17AllocatorUnsafe: CopyConstructibleUnsafe {
         n: Self::SizeType,
         _hint: *const ::libc::c_void,
     ) -> *mut Self::ValueType {
-        unsafe { Self::allocate(this, n) }
+        unsafe { Self::allocate(self, n) }
     }
 
     /// # Safety

@@ -45,8 +45,8 @@ pub struct Empty {}
 #[byte_size(1)]
 pub struct EmptyWithCtor {}
 impl EmptyWithCtor {
-    pub fn constructor_1(this: Ptr<Self>) {
-        this.write(<Self as Default>::default());
+    pub fn constructor_1(self: Ptr<Self>) {
+        self.write(<Self as Default>::default());
     }
 }
 impl Default for EmptyWithCtor {

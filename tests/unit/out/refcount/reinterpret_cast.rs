@@ -19,8 +19,8 @@ pub struct Pair {
     pub hi: u16,
 }
 impl Pair {
-    pub fn sum(this: LvalueRef<Const<Self>>) -> u32 {
-        let this = this.as_pointer();
+    pub fn sum(self: LvalueRef<Const<Self>>) -> u32 {
+        let this = self.as_pointer();
         return (((this.with(|__s| __s.lo) as i32) + (this.with(|__s| __s.hi) as i32)) as u32);
     }
 }
@@ -111,7 +111,7 @@ pub fn test_reference_casts_8() {
         (((pr.with(|__s| __s.lo) as i32) == 22169) && ((pr.with(|__s| __s.hi) as i32) == 4660))
     );
     assert!(
-        (({ Pair::sum(LvalueRef::bind((pr).clone()),) })
+        (({ (pr).clone().bind_lvalue_const().sum() })
             == (22169_u32 as u32).wrapping_add((4660_u32 as u32)))
     );
     field!(pr, hi).write(171_u16);

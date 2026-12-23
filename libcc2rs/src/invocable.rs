@@ -9,15 +9,15 @@ use crate::reinterpret::ByteRepr;
 pub trait Invocable<Args>: ByteRepr + Sized {
     type InvocableResult;
 
-    fn invoke(this: LvalueRef<Self>, args: Args) -> Self::InvocableResult;
+    fn invoke(self: LvalueRef<Self>, args: Args) -> Self::InvocableResult;
 }
 
 pub trait InvocableUnsafe<Args>: Sized {
     type InvocableResult;
 
     /// # Safety
-    /// `this` and `args` refer to live objects.
-    unsafe fn invoke(this: LvalueRefUnsafe<Self>, args: Args) -> Self::InvocableResult;
+    /// `self` and `args` refer to live objects.
+    unsafe fn invoke(self: LvalueRefUnsafe<Self>, args: Args) -> Self::InvocableResult;
 }
 
 // [algorithms.requirements]/6: Predicate, `pred(*first)` converts to bool.

@@ -1,3 +1,4 @@
+#![feature(arbitrary_self_types)]
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -100,11 +101,11 @@ pub fn test_1() {
 pub struct p4_function_object_Descending {}
 impl p4_function_object_Descending {
     pub fn operator_call(
-        this: LvalueRef<Const<Self>>,
+        self: LvalueRef<Const<Self>>,
         a: LvalueRef<Const<i32>>,
         b: LvalueRef<Const<i32>>,
     ) -> bool {
-        let this = this.as_pointer();
+        let this = self.as_pointer();
         let a = a.as_pointer();
         let b = b.as_pointer();
         return ({ (a.read()) } > { (b.read()) });
@@ -150,11 +151,11 @@ pub struct p4_int_result_ByRemainder {
 }
 impl p4_int_result_ByRemainder {
     pub fn operator_call(
-        this: LvalueRef<Const<Self>>,
+        self: LvalueRef<Const<Self>>,
         a: LvalueRef<Const<i32>>,
         b: LvalueRef<Const<i32>>,
     ) -> i32 {
-        let this = this.as_pointer();
+        let this = self.as_pointer();
         let a = a.as_pointer();
         let b = b.as_pointer();
         return (({ ({ (a.read()) } % { this.with(|__s| __s.divisor) }) } < {
@@ -203,14 +204,13 @@ fn main_0() -> i32 {
 }
 impl Invocable<(LvalueRef<i32>, LvalueRef<i32>)> for p4_function_object_Descending {
     type InvocableResult = bool;
-    fn invoke(f: LvalueRef<Self>, __args: (LvalueRef<i32>, LvalueRef<i32>)) -> bool {
+    fn invoke(self: LvalueRef<Self>, __args: (LvalueRef<i32>, LvalueRef<i32>)) -> bool {
         let (args_1, args_2) = __args;
-        let f = f.as_pointer();
+        let f = self.as_pointer();
         let args_1 = args_1.as_pointer();
         let args_2 = args_2.as_pointer();
         ({
-            Self::operator_call(
-                LvalueRef::bind((f).clone()),
+            (f).clone().bind_lvalue_const().operator_call(
                 LvalueRef::bind((args_1).clone()),
                 LvalueRef::bind((args_2).clone()),
             )
@@ -219,14 +219,13 @@ impl Invocable<(LvalueRef<i32>, LvalueRef<i32>)> for p4_function_object_Descendi
 }
 impl Invocable<(LvalueRef<i32>, LvalueRef<i32>)> for p4_int_result_ByRemainder {
     type InvocableResult = i32;
-    fn invoke(f: LvalueRef<Self>, __args: (LvalueRef<i32>, LvalueRef<i32>)) -> i32 {
+    fn invoke(self: LvalueRef<Self>, __args: (LvalueRef<i32>, LvalueRef<i32>)) -> i32 {
         let (args_1, args_2) = __args;
-        let f = f.as_pointer();
+        let f = self.as_pointer();
         let args_1 = args_1.as_pointer();
         let args_2 = args_2.as_pointer();
         ({
-            Self::operator_call(
-                LvalueRef::bind((f).clone()),
+            (f).clone().bind_lvalue_const().operator_call(
                 LvalueRef::bind((args_1).clone()),
                 LvalueRef::bind((args_2).clone()),
             )
@@ -234,17 +233,17 @@ impl Invocable<(LvalueRef<i32>, LvalueRef<i32>)> for p4_int_result_ByRemainder {
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for p4_function_pointer_Item {
-    fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
+    fn construct(self: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
         let args = args.as_pointer();
-        __return.write(args.read());
+        self.write(args.read());
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for p4_function_pointer_Item {
-    fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
+    fn construct(self: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
         let args = args.as_pointer();
-        __return.write(args.read());
+        self.write(args.read());
     }
 }
 pub fn __cpp2rust_init_globals() {}

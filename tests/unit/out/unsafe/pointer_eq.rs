@@ -42,8 +42,8 @@ pub struct EmptyWithCtor {
     __empty: u8,
 }
 impl EmptyWithCtor {
-    pub unsafe fn constructor_1(this: *mut Self) {
-        this.write(<Self as Default>::default());
+    pub unsafe fn constructor_1(self: *mut Self) {
+        self.write(<Self as Default>::default());
     }
 }
 impl Default for EmptyWithCtor {

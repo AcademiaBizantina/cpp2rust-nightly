@@ -171,10 +171,10 @@ pub struct p2_erase_if_function_object_KeyIs {
 }
 impl p2_erase_if_function_object_KeyIs {
     pub fn operator_call(
-        this: LvalueRef<Const<Self>>,
+        self: LvalueRef<Const<Self>>,
         item: LvalueRef<Const<p2_erase_if_function_object_Item>>,
     ) -> bool {
-        let this = this.as_pointer();
+        let this = self.as_pointer();
         let item = item.as_pointer();
         return ({ item.with(|__s| __s.key) } == { this.with(|__s| __s.key) });
     }
@@ -240,8 +240,8 @@ pub struct p2_erase_if_int_result_Remainder {
     pub divisor: i32,
 }
 impl p2_erase_if_int_result_Remainder {
-    pub fn operator_call(this: LvalueRef<Const<Self>>, value: LvalueRef<i32>) -> i32 {
-        let this = this.as_pointer();
+    pub fn operator_call(self: LvalueRef<Const<Self>>, value: LvalueRef<i32>) -> i32 {
+        let this = self.as_pointer();
         let value = value.as_pointer();
         return ({ (value.read()) } % { this.with(|__s| __s.divisor) });
     }
@@ -305,29 +305,30 @@ impl Invocable<(LvalueRef<p2_erase_if_function_object_Item>,)>
     for p2_erase_if_function_object_KeyIs
 {
     type InvocableResult = bool;
-    fn invoke(f: LvalueRef<Self>, __args: (LvalueRef<p2_erase_if_function_object_Item>,)) -> bool {
+    fn invoke(
+        self: LvalueRef<Self>,
+        __args: (LvalueRef<p2_erase_if_function_object_Item>,),
+    ) -> bool {
         let (args,) = __args;
-        let f = f.as_pointer();
+        let f = self.as_pointer();
         let args = args.as_pointer();
         ({
-            Self::operator_call(
-                LvalueRef::bind((f).clone()),
-                LvalueRef::bind((args).clone()),
-            )
+            (f).clone()
+                .bind_lvalue_const()
+                .operator_call(LvalueRef::bind((args).clone()))
         })
     }
 }
 impl Invocable<(LvalueRef<i32>,)> for p2_erase_if_int_result_Remainder {
     type InvocableResult = i32;
-    fn invoke(f: LvalueRef<Self>, __args: (LvalueRef<i32>,)) -> i32 {
+    fn invoke(self: LvalueRef<Self>, __args: (LvalueRef<i32>,)) -> i32 {
         let (args,) = __args;
-        let f = f.as_pointer();
+        let f = self.as_pointer();
         let args = args.as_pointer();
         ({
-            Self::operator_call(
-                LvalueRef::bind((f).clone()),
-                LvalueRef::bind((args).clone()),
-            )
+            (f).clone()
+                .bind_lvalue_const()
+                .operator_call(LvalueRef::bind((args).clone()))
         })
     }
 }
@@ -339,10 +340,10 @@ impl Constructor<(LvalueRef<Const<Self>>,)> for p1_erase_records_Item {
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for p2_erase_if_function_object_Item {
-    fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
+    fn construct(self: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
         let args = args.as_pointer();
-        __return.write(args.read());
+        self.write(args.read());
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for p1_erase_records_Item {
@@ -353,10 +354,10 @@ impl Constructor<(RvalueRef<Self>,)> for p1_erase_records_Item {
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for p2_erase_if_function_object_Item {
-    fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
+    fn construct(self: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
         let args = args.as_pointer();
-        __return.write(args.read());
+        self.write(args.read());
     }
 }
 pub fn __cpp2rust_init_globals() {}

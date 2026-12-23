@@ -409,8 +409,8 @@ macro_rules! impl_fn_ptr_invocable {
         {
             type InvocableResult = R;
 
-            fn invoke(this: LvalueRef<Self>, ($($a,)*): ($($A,)*)) -> R {
-                let function = this.as_pointer().with(FnPtr::clone);
+            fn invoke(self: LvalueRef<Self>, ($($a,)*): ($($A,)*)) -> R {
+                let function = self.as_pointer().with(FnPtr::clone);
                 function.call($(copy_initialize::<$A, $P>($a)),*)
             }
         }
@@ -422,9 +422,9 @@ macro_rules! impl_fn_ptr_invocable {
         {
             type InvocableResult = R;
 
-            unsafe fn invoke(this: LvalueRefUnsafe<Self>, ($($a,)*): ($($A,)*)) -> R {
+            unsafe fn invoke(self: LvalueRefUnsafe<Self>, ($($a,)*): ($($A,)*)) -> R {
                 unsafe {
-                    let function = (*this.as_ptr()).clone();
+                    let function = (*self.as_ptr()).clone();
                     function.call($(copy_initialize_unsafe::<$A, $P>($a)),*)
                 }
             }
@@ -436,9 +436,9 @@ macro_rules! impl_fn_ptr_invocable {
         {
             type InvocableResult = R;
 
-            unsafe fn invoke(this: LvalueRefUnsafe<Self>, ($($a,)*): ($($A,)*)) -> R {
+            unsafe fn invoke(self: LvalueRefUnsafe<Self>, ($($a,)*): ($($A,)*)) -> R {
                 unsafe {
-                    let function = (*this.as_ptr()).expect("ub: null fn pointer call");
+                    let function = (*self.as_ptr()).expect("ub: null fn pointer call");
                     function($(copy_initialize_unsafe::<$A, $P>($a)),*)
                 }
             }

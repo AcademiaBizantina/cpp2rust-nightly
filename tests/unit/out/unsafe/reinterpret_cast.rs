@@ -18,8 +18,8 @@ pub struct Pair {
     pub hi: u16,
 }
 impl Pair {
-    pub unsafe fn sum(this: LvalueRef<Const<Self>>) -> u32 {
-        let this = (this.as_ptr() as *const Pair);
+    pub unsafe fn sum(self: LvalueRef<Const<Self>>) -> u32 {
+        let this = (self.as_ptr() as *const Pair);
         return ((((*this).lo as i32) + ((*this).hi as i32)) as u32);
     }
 }
@@ -96,7 +96,7 @@ pub unsafe fn test_reference_casts_8() {
     let pr: *mut Pair = (&raw mut packed as *mut Pair);
     assert!(((((*pr).lo as i32) == (22169)) && (((*pr).hi as i32) == (4660))));
     assert!(
-        ((Pair::sum(LvalueRef::bind(&raw const (*pr)),))
+        (((&raw const (*pr)).bind_lvalue_const().sum())
             == ((22169_u32 as u32).wrapping_add((4660_u32 as u32))))
     );
     (*pr).hi = 171_u16;

@@ -1,3 +1,4 @@
+#![feature(arbitrary_self_types)]
 extern crate libcc2rs;
 use libcc2rs::*;
 use std::cell::RefCell;
@@ -27,20 +28,20 @@ pub struct Alloc_int_ {
     pub id: i32,
 }
 impl Alloc_int_ {
-    pub fn constructor_1(this: Ptr<Self>) {
-        this.write(<Self as Default>::default());
+    pub fn constructor_1(self: Ptr<Self>) {
+        self.write(<Self as Default>::default());
     }
-    pub fn constructor_2(this: Ptr<Self>, mut id: i32) {
-        field!(this, id).write(id);
+    pub fn constructor_2(self: Ptr<Self>, mut id: i32) {
+        field!(self, id).write(id);
     }
-    pub fn allocate(this: LvalueRef<Self>, mut n: usize) -> Ptr<i32> {
-        let this = this.as_pointer();
+    pub fn allocate(self: LvalueRef<Self>, mut n: usize) -> Ptr<i32> {
+        let this = self.as_pointer();
         (*allocations_0.with(Value::clone).borrow_mut())[(this.with(|__s| __s.id)) as usize]
             .prefix_inc();
         return Ptr::alloc_array((0..n).map(|_| 0_i32).collect::<Box<[i32]>>());
     }
-    pub fn deallocate(this: LvalueRef<Self>, mut p: Ptr<i32>, mut n: usize) {
-        let this = this.as_pointer();
+    pub fn deallocate(self: LvalueRef<Self>, mut p: Ptr<i32>, mut n: usize) {
+        let this = self.as_pointer();
         (*deallocations_1.with(Value::clone).borrow_mut())[(this.with(|__s| __s.id)) as usize]
             .prefix_inc();
         p.delete();
@@ -284,17 +285,17 @@ pub struct p90_move_assignment_always_equal_AlwaysEqualAlloc_int_ {
     pub id: i32,
 }
 impl p90_move_assignment_always_equal_AlwaysEqualAlloc_int_ {
-    pub fn allocate(this: LvalueRef<Self>, mut n: usize) -> Ptr<i32> {
-        let this = this.as_pointer();
+    pub fn allocate(self: LvalueRef<Self>, mut n: usize) -> Ptr<i32> {
+        let this = self.as_pointer();
         (*always_equal_allocations_9.with(Value::clone).borrow_mut()).prefix_inc();
         return Ptr::alloc_array((0..n).map(|_| 0_i32).collect::<Box<[i32]>>());
     }
-    pub fn deallocate(this: LvalueRef<Self>, mut p: Ptr<i32>, mut n: usize) {
-        let this = this.as_pointer();
+    pub fn deallocate(self: LvalueRef<Self>, mut p: Ptr<i32>, mut n: usize) {
+        let this = self.as_pointer();
         p.delete();
     }
-    pub fn constructor_1(this: Ptr<Self>) {
-        this.write(<Self as Default>::default());
+    pub fn constructor_1(self: Ptr<Self>) {
+        self.write(<Self as Default>::default());
     }
 }
 impl Default for p90_move_assignment_always_equal_AlwaysEqualAlloc_int_ {
@@ -349,13 +350,13 @@ thread_local!(
 #[byte_size(1)]
 pub struct p91_move_assignment_empty_allocator_EmptyAlloc_int_ {}
 impl p91_move_assignment_empty_allocator_EmptyAlloc_int_ {
-    pub fn allocate(this: LvalueRef<Self>, mut n: usize) -> Ptr<i32> {
-        let this = this.as_pointer();
+    pub fn allocate(self: LvalueRef<Self>, mut n: usize) -> Ptr<i32> {
+        let this = self.as_pointer();
         (*empty_allocations_12.with(Value::clone).borrow_mut()).prefix_inc();
         return Ptr::alloc_array((0..n).map(|_| 0_i32).collect::<Box<[i32]>>());
     }
-    pub fn deallocate(this: LvalueRef<Self>, mut p: Ptr<i32>, mut n: usize) {
-        let this = this.as_pointer();
+    pub fn deallocate(self: LvalueRef<Self>, mut p: Ptr<i32>, mut n: usize) {
+        let this = self.as_pointer();
         p.delete();
     }
 }
@@ -503,19 +504,19 @@ impl Cpp17Allocator for Alloc_int_ {
     type PropagateOnContainerMoveAssignment = FalseType;
     type PropagateOnContainerSwap = FalseType;
     type IsAlwaysEqual = FalseType;
-    fn allocate(a: LvalueRef<Self>, n: usize) -> Ptr<i32> {
-        let a = a.as_pointer();
-        ({ Self::allocate(LvalueRef::bind((a).clone()), n) })
+    fn allocate(self: LvalueRef<Self>, n: usize) -> Ptr<i32> {
+        let a = self.as_pointer();
+        ({ (a).clone().bind_lvalue().allocate(n) })
     }
-    fn deallocate(a: LvalueRef<Self>, p: Ptr<i32>, n: usize) {
-        let a = a.as_pointer();
-        &({ Self::deallocate(LvalueRef::bind((a).clone()), (p).clone(), n) });
+    fn deallocate(self: LvalueRef<Self>, p: Ptr<i32>, n: usize) {
+        let a = self.as_pointer();
+        &({ (a).clone().bind_lvalue().deallocate((p).clone(), n) });
     }
 }
 impl Constructor<()> for Alloc_int_ {
-    fn construct(__return: Ptr<Self>, __args: ()) {
+    fn construct(self: Ptr<Self>, __args: ()) {
         let () = __args;
-        __return.write(<Self>::default());
+        self.write(<Self>::default());
     }
 }
 impl Cpp17AllocatorConstruct<i32, (RvalueRef<i32>,)> for Alloc_int_ {
@@ -535,10 +536,10 @@ impl Cpp17AllocatorConstruct<i32, (LvalueRef<Const<i32>>,)> for Alloc_int_ {
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)> for Alloc_int_ {
-    fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
+    fn construct(self: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
         let args = args.as_pointer();
-        __return.write(args.read());
+        self.write(args.read());
     }
 }
 impl Cpp17AllocatorDestroy<i32> for p90_move_assignment_always_equal_AlwaysEqualAlloc_int_ {}
@@ -550,19 +551,19 @@ impl Cpp17Allocator for p90_move_assignment_always_equal_AlwaysEqualAlloc_int_ {
     type PropagateOnContainerMoveAssignment = FalseType;
     type PropagateOnContainerSwap = FalseType;
     type IsAlwaysEqual = TrueType;
-    fn allocate(a: LvalueRef<Self>, n: usize) -> Ptr<i32> {
-        let a = a.as_pointer();
-        ({ Self::allocate(LvalueRef::bind((a).clone()), n) })
+    fn allocate(self: LvalueRef<Self>, n: usize) -> Ptr<i32> {
+        let a = self.as_pointer();
+        ({ (a).clone().bind_lvalue().allocate(n) })
     }
-    fn deallocate(a: LvalueRef<Self>, p: Ptr<i32>, n: usize) {
-        let a = a.as_pointer();
-        &({ Self::deallocate(LvalueRef::bind((a).clone()), (p).clone(), n) });
+    fn deallocate(self: LvalueRef<Self>, p: Ptr<i32>, n: usize) {
+        let a = self.as_pointer();
+        &({ (a).clone().bind_lvalue().deallocate((p).clone(), n) });
     }
 }
 impl Constructor<()> for p90_move_assignment_always_equal_AlwaysEqualAlloc_int_ {
-    fn construct(__return: Ptr<Self>, __args: ()) {
+    fn construct(self: Ptr<Self>, __args: ()) {
         let () = __args;
-        __return.write(<Self>::default());
+        self.write(<Self>::default());
     }
 }
 impl Cpp17AllocatorConstruct<i32, (RvalueRef<i32>,)>
@@ -584,19 +585,19 @@ impl Cpp17Allocator for p91_move_assignment_empty_allocator_EmptyAlloc_int_ {
     type PropagateOnContainerMoveAssignment = FalseType;
     type PropagateOnContainerSwap = FalseType;
     type IsAlwaysEqual = TrueType;
-    fn allocate(a: LvalueRef<Self>, n: usize) -> Ptr<i32> {
-        let a = a.as_pointer();
-        ({ Self::allocate(LvalueRef::bind((a).clone()), n) })
+    fn allocate(self: LvalueRef<Self>, n: usize) -> Ptr<i32> {
+        let a = self.as_pointer();
+        ({ (a).clone().bind_lvalue().allocate(n) })
     }
-    fn deallocate(a: LvalueRef<Self>, p: Ptr<i32>, n: usize) {
-        let a = a.as_pointer();
-        &({ Self::deallocate(LvalueRef::bind((a).clone()), (p).clone(), n) });
+    fn deallocate(self: LvalueRef<Self>, p: Ptr<i32>, n: usize) {
+        let a = self.as_pointer();
+        &({ (a).clone().bind_lvalue().deallocate((p).clone(), n) });
     }
 }
 impl Constructor<()> for p91_move_assignment_empty_allocator_EmptyAlloc_int_ {
-    fn construct(__return: Ptr<Self>, __args: ()) {
+    fn construct(self: Ptr<Self>, __args: ()) {
         let () = __args;
-        __return.write(<Self>::default());
+        self.write(<Self>::default());
     }
 }
 impl Cpp17AllocatorConstruct<i32, (RvalueRef<i32>,)>
@@ -610,42 +611,42 @@ impl Cpp17AllocatorConstruct<i32, (RvalueRef<i32>,)>
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for Alloc_int_ {
-    fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
+    fn construct(self: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
         let args = args.as_pointer();
-        __return.write(args.read());
+        self.write(args.read());
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)>
     for p90_move_assignment_always_equal_AlwaysEqualAlloc_int_
 {
-    fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
+    fn construct(self: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
         let args = args.as_pointer();
-        __return.write(args.read());
+        self.write(args.read());
     }
 }
 impl Constructor<(LvalueRef<Const<Self>>,)>
     for p91_move_assignment_empty_allocator_EmptyAlloc_int_
 {
-    fn construct(__return: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
+    fn construct(self: Ptr<Self>, __args: (LvalueRef<Const<Self>>,)) {
         let (args,) = __args;
         let args = args.as_pointer();
-        __return.write(args.read());
+        self.write(args.read());
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for p90_move_assignment_always_equal_AlwaysEqualAlloc_int_ {
-    fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
+    fn construct(self: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
         let args = args.as_pointer();
-        __return.write(args.read());
+        self.write(args.read());
     }
 }
 impl Constructor<(RvalueRef<Self>,)> for p91_move_assignment_empty_allocator_EmptyAlloc_int_ {
-    fn construct(__return: Ptr<Self>, __args: (RvalueRef<Self>,)) {
+    fn construct(self: Ptr<Self>, __args: (RvalueRef<Self>,)) {
         let (args,) = __args;
         let args = args.as_pointer();
-        __return.write(args.read());
+        self.write(args.read());
     }
 }
 pub fn __cpp2rust_init_globals() {
